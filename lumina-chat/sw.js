@@ -1,5 +1,5 @@
 /* Lumina Chat · Service Worker：app shell 离线缓存 */
-var CACHE = "lumina-chat-v2";
+var CACHE = "lumina-chat-v3";
 var ASSETS = [
   "./",
   "./index.html",
@@ -9,7 +9,12 @@ var ASSETS = [
   "./js/api.js",
   "./js/app.js",
   "./assets/manifest.webmanifest",
-  "./assets/icon.svg"
+  "./assets/icon.svg",
+  "./vendor/katex/katex.min.css",
+  "./vendor/katex/katex.min.js",
+  "./vendor/katex/auto-render.min.js",
+  "./vendor/mermaid/mermaid.min.js",
+  "./vendor/qrcode/qrcode.js"
 ];
 
 self.addEventListener("install", function (e) {
