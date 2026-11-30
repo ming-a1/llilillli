@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>密钥生成器 · llilillli.cn</title>
+<meta name="description" content="浏览器本地生成 RSA / ECDSA / Ed25519 密钥对，导出 PEM 与 OpenSSH 公钥。">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230f172a'/%3E%3Crect x='2' y='2' width='13' height='13' fill='%232563eb'/%3E%3Crect x='17' y='2' width='13' height='13' fill='%237c3aed'/%3E%3Crect x='2' y='17' width='13' height='13' fill='%2310b981'/%3E%3Cpath d='M17 30 L30 17 L30 30 Z' fill='%23f59e0b'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="https://llilillli.cn/">llilillli<span>.cn</span> / keys</a>
+  <div class="actions">
+    <button id="theme" class="ghost mini" type="button">暗色</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="card">
+    <div class="toolrow">
+      <div class="seg" id="algos">
+        <button data-algo="rsa2048" class="on" type="button">RSA 2048</button>
+        <button data-algo="rsa4096" type="button">RSA 4096</button>
+        <button data-algo="p256" type="button">ECDSA P-256</button>
+        <button data-algo="p384" type="button">P-384</button>
+        <button data-algo="p521" type="button">P-521</button>
+        <button data-algo="ed25519" type="button">Ed25519</button>
+      </div>
+      <span class="spacer"></span>
+      <button id="btnGen" type="button" class="primary">生成密钥对</button>
+    </div>
+    <p class="msg" id="msg">私钥在本地生成，不会上传；生成后仅展示这一次，请及时保存。</p>
+  </section>
+
+  <section class="card" id="result" hidden>
+    <div class="outhead">
+      <h3>OpenSSH 公钥</h3>
+      <button class="ghost mini" data-copy="ssh" type="button">复制</button>
+    </div>
+    <pre class="out" id="outSsh"></pre>
+
+    <div class="outhead">
+      <h3>公钥指纹（SHA-256）</h3>
+      <button class="ghost mini" data-copy="fp" type="button">复制</button>
+    </div>
+    <pre class="out" id="outFp"></pre>
+
+    <div class="outhead">
+      <h3>公钥 PEM</h3>
+      <button class="ghost mini" data-copy="pub" type="button">复制</button>
+      <button class="ghost mini" data-dl="pub" type="button">下载</button>
+    </div>
+    <pre class="out" id="outPub"></pre>
+
+    <div class="outhead">
+      <h3>私钥 PEM（妥善保管）</h3>
+      <button class="ghost mini" data-copy="priv" type="button">复制</button>
+      <button class="ghost mini" data-dl="priv" type="button">下载</button>
+    </div>
+    <pre class="out danger" id="outPriv"></pre>
+
+    <div class="outhead">
+      <h3>公钥 JWK</h3>
+      <button class="ghost mini" data-copy="jwk" type="button">复制</button>
+    </div>
+    <pre class="out" id="outJwk"></pre>
+  </section>
+</main>
+<script src="js/app.js"></script>
+</body>
+</html>

@@ -32,6 +32,24 @@
 
 多供应商 AI 聚合聊天：自定义 Base URL + API Key，流式输出、多会话、Markdown/公式/图表渲染，密钥只存本地。
 
+## 正则测试器
+
+<https://regex.llilillli.cn/>
+
+实时匹配高亮、分组捕获、替换预览与常用正则速查。
+
+## JSON 工具箱
+
+<https://json.llilillli.cn/>
+
+格式化 / 压缩 / 校验 / 键排序 / 路径取值 / 转义。
+
+## 密钥生成器
+
+<https://keys.llilillli.cn/>
+
+浏览器本地生成 RSA / ECDSA / Ed25519 密钥对，导出 PEM、OpenSSH 公钥与指纹。
+
 ## 主页
 
 <https://llilillli.cn/>
