@@ -90,6 +90,7 @@ textarea { resize: vertical; min-height: 130px; font-family: var(--mono); font-s
 .match .grp b { color: var(--blue); font-weight: 500; }
 
 .row { display: flex; gap: 8px; flex-wrap: wrap; }
+.row + .highlight { margin-top: 14px; }
 .row input { flex: 1; min-width: 200px; }
 
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
