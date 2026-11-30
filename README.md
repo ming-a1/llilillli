@@ -1,36 +1,33 @@
 # llilillli.cn
 
-llilillli.cn 的全部站点与工具，单仓库管理（monorepo）。
+一组纯前端小工具，全部在浏览器本地运行，不上传数据。
 
-| 目录 | 站点 | 说明 |
-|---|---|---|
-| `homepage/` | <https://llilillli.cn/> | 根域名主页 + 访问统计 `/stats` |
-| `md/` | <https://md.llilillli.cn/> | 全语法 Markdown 编辑器 |
-| `timer/` | <https://timer.llilillli.cn/> | 毫秒计时器 |
-| `dbreader/` | <https://db.llilillli.cn/> | SQLite 数据库查看器 |
-| `image-scramble/` | <https://scramble.llilillli.cn/> | 图片混淆工具 |
+## 图片混淆
 
-所有站点均为 Cloudflare Pages 静态部署，各自独立项目、独立子域名。
+<https://scramble.llilillli.cn/>
 
-## 部署
+按密钥打乱像素位置，凭相同密钥完美还原。支持曲线 / 行列 / 方块 / 全像素四种模式、等级 1~5、局部选区、批量处理。
 
-每个目录下有独立的 `scripts/deploy.mjs`：
+## Markdown 编辑器
 
-```bash
-node homepage/scripts/deploy.mjs
-cd /tmp/home-deploy && npx wrangler pages deploy . --project-name home --branch main
-```
+<https://md.llilillli.cn/>
 
-| 目录 | Pages 项目名 |
-|---|---|
-| homepage | `home` |
-| md | `md` |
-| timer | `timer` |
-| dbreader | `dbreader` |
-| image-scramble | `image-scramble` |
+全语法 Markdown 在线编辑：实时预览、自动保存、导入导出、打印成 PDF。
 
-## 推送
+## 毫秒计时器
 
-```bash
-GH_REPO=llilillli GITHUB_TOKEN=xxx node scripts/push.mjs
-```
+<https://timer.llilillli.cn/>
+
+毫秒级秒表：开始 / 暂停 / 记次 / 重置，支持分段记录与最快最慢高亮。
+
+## DB Reader
+
+<https://db.llilillli.cn/>
+
+浏览器本地查看 SQLite 数据库（`.db` / `.sqlite` 等），数据不出本机。
+
+## 主页
+
+<https://llilillli.cn/>
+
+工具导航入口，附带访问统计面板。
