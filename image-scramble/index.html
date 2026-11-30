@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>图片混淆</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230f172a'/%3E%3Crect x='2' y='2' width='13' height='13' fill='%232563eb'/%3E%3Crect x='17' y='2' width='13' height='13' fill='%237c3aed'/%3E%3Crect x='2' y='17' width='13' height='13' fill='%2310b981'/%3E%3Cpath d='M17 30 L30 17 L30 30 Z' fill='%23f59e0b'/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/icon-32.png">
+<link rel="apple-touch-icon" href="/assets/icon-180.png">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#ffffff">
+<meta name="turnstile-sitekey" content="0x4AAAAAAGQwqTrK4YnSeaG_">
+<link rel="stylesheet" href="/css/styles.css">
+<link rel="stylesheet" href="/css/custom-select.css">
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+<script src="/js/theme-init.js"></script>
+</head>
+<body>
+<div class="card">
+  <h1>图片混淆 <button id="about" class="about-btn" title="算法说明" aria-label="算法说明">!</button></h1>
+  <p class="sub">希尔伯特曲线 / 行列混沌 / 方块打乱 / 全像素 —— 纯浏览器本地处理，不上传任何数据，密钥一致即可完美还原</p>
+
+  <div class="panel">
+    <div class="row">
+      <button id="pick">选择图片</button>
+      <span id="filename" class="muted">未选择</span>
+      <span style="flex:1"></span>
+      <span class="hint-extra muted">也可以拖拽 / 粘贴图片到下方</span>
+      <button id="theme" class="ghost mini">暗色</button>
+    </div>
+    <div class="row keyrow">
+      <label><span>密钥</span> <input type="text" id="key" placeholder="任意字符串；留空也可" spellcheck="false"> <button type="button" id="randkey" class="ghost mini">随机</button> <button type="button" id="copylink" class="ghost mini">复制</button></label>
+    </div>
+    <div class="row split">
+      <label class="grow2"><span>模式</span>
+        <select id="mode" data-custom>
+          <option value="gilbert">曲线混淆（Gilbert 曲线）</option>
+          <option value="pe2">行列混淆（混沌映射）</option>
+          <option value="block">方块混淆（32×32）</option>
+          <option value="pixel">全像素混淆</option>
+        </select>
+      </label>
+      <label class="grow1"><span>等级</span>
+        <select id="level" data-custom>
+          <option value="1">1 · 标准</option>
+          <option value="2">2 · 较强</option>
+          <option value="3">3 · 强</option>
+          <option value="4">4 · 很强</option>
+          <option value="5">5 · 极强</option>
+        </select>
+      </label>
+    </div>
+    <div class="row actions">
+      <button id="enc">混淆</button>
+      <button id="dec">解混淆</button>
+      <button id="re" class="ghost">还原原图</button>
+      <button id="save" class="ghost">下载</button>
+      <button id="peek" class="ghost">对比</button>
+      <button id="qr" class="ghost">二维码</button>
+      <button id="batch" class="ghost">批量</button>
+      <button id="local" class="ghost">局部</button>
+      <button id="clear" class="ghost">清空</button>
+    </div>
+    <div id="drop">
+      <div id="cvwrap"><canvas id="cv"></canvas><div id="sel"></div></div>
+      <div id="batchgrid"></div>
+      <span id="hint">拖拽图片到这里，或点击“选择图片”（单文件 ≤ 20MB）<br>混淆后图像呈无规律噪点，凭相同密钥一键还原</span>
+    </div>
+    <div id="warn" class="warn" hidden></div>
+    <p id="status"></p>
+  </div>
+
+  <template id="about-tpl">
+<p><b>本质</b>：图片“混淆”不是加密——像素的 RGBA 值一个都不改，只按密钥确定的置换<b>打乱位置</b>。密钥 → 确定性的置换规则 → 混淆是正向置换、解混淆是逆向置换，因此可完美还原。</p>
+    <p><b>曲线混淆</b>：先用 Gilbert 曲线（希尔伯特曲线对任意宽高的推广）把二维像素走成一维序列，再把序列整体循环偏移 m 位。空密钥时 m = round((√5−1)/2 · 宽×高)（黄金比例）；有密钥时 m 由密钥哈希决定。连续点击“混淆”可多层叠加。</p>
+    <p><b>行列混淆</b>：Logistic 混沌映射 <code>x' = 3.9999999·x·(1−x)</code> 对每个初值产生一条 0~1 混沌序列，把序列值的<b>排名</b>当作置换；每行置换列、每列置换行，上一行/列的序列末值作为下一行/列的种子（链式）。数字密钥（0~1 小数）直接作为混沌初值。</p>
+    <p><b>方块混淆</b>：把图像切成 32×32 方块，用密钥驱动的伪随机流（Fisher-Yates）打乱方块位置。贴边的残缺块保持不动，保证任意尺寸都严格可逆。</p>
+    <p><b>全像素混淆</b>：整图所有像素做一次 Fisher-Yates 全局洗牌，混淆最彻底。</p>
+    <p><b>混淆等级</b>：在所选模式之上叠加更多不同粒度的打乱层——2:+32方块，3:+16方块，4:+8方块，5:+全像素；每层使用密钥派生的独立密钥，解混淆按相反顺序逐层逆转。同一种模式重复多轮在数学上等价于一轮，所以强化层刻意采用不同家族，层层破坏局部结构。等级1 + 空密钥保持默认行为不变。「全像素」模式本身已是逐像素打乱，等级对它的额外收益有限。</p>
+    <p><b>边界</b>：像素值未变，只是位置换了，因此<b>不是密码学意义的加密</b>，不能用来保护高敏感信息；图片限制：单文件 ≤ 20MB，超过 800 万像素或 4096px 边长会自动等比缩小（保证处理速度）；下载请用 PNG（JPEG 有损压缩会破坏置换，导致无法完美还原）。</p>
+  </template>
+
+  <div class="footer"><span class="ver" id="ver"></span><span>本地处理 · 不上传 · 可还原</span></div>
+</div>
+
+<input type="file" id="file" accept="image/*" hidden>
+<input type="file" id="batchfile" accept="image/*" multiple hidden>
+
+
+
+<!-- QR 编码库：qrcode-generator v2.0.4 · MIT License · Copyright (c) 2009 Kazuhiko Arase -->
+
+<button id="fb" class="fb-fab" title="反馈">反馈</button>
+
+<script src="/vendor/qrcode.min.js"></script>
+<!-- Cloudflare Web Analytics -->
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "5dae02f8b3f547caac4eb2430090a155"}'></script>
+<!-- End Cloudflare Web Analytics -->
+<script src="/js/custom-select.js"></script>
+<script src="/js/app.js"></script>
+</body>
+</html>

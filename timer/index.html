@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>毫秒计时器 · llilillli.cn</title>
+<meta name="description" content="毫秒级秒表：开始/暂停/记次/重置，纯浏览器运行。">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230f172a'/%3E%3Crect x='2' y='2' width='13' height='13' fill='%232563eb'/%3E%3Crect x='17' y='2' width='13' height='13' fill='%237c3aed'/%3E%3Crect x='2' y='17' width='13' height='13' fill='%2310b981'/%3E%3Cpath d='M17 30 L30 17 L30 30 Z' fill='%23f59e0b'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <a class="brand" href="https://llilillli.cn/">llilillli<span>.cn</span> / timer</a>
+    <button id="theme" class="ghost mini" type="button">暗色</button>
+  </header>
+
+  <section class="card">
+    <div class="display" id="display" aria-live="off">
+      <span id="h">00</span><i>:</i><span id="m">00</span><i>:</i><span id="s">00</span><i class="dot">.</i><span id="ms">000</span>
+    </div>
+
+    <div class="controls">
+      <button id="start" class="primary" type="button">开始</button>
+      <button id="lap" type="button" disabled>记次</button>
+      <button id="reset" class="ghost" type="button" disabled>重置</button>
+    </div>
+
+    <ul id="laps" class="laps" aria-label="分段记录"></ul>
+    <p class="hint">空格 开始/暂停 · L 记次 · R 重置</p>
+    <p class="hint-m">点按按钮开始，运行中点「记次」分段</p>
+  </section>
+</main>
+<script src="js/app.js"></script>
+</body>
+</html>

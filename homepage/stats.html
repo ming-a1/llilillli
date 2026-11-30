@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>访问统计 · llilillli.cn</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230f172a'/%3E%3Crect x='2' y='2' width='13' height='13' fill='%232563eb'/%3E%3Crect x='17' y='2' width='13' height='13' fill='%237c3aed'/%3E%3Crect x='2' y='17' width='13' height='13' fill='%2310b981'/%3E%3Cpath d='M17 30 L30 17 L30 30 Z' fill='%23f59e0b'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="stats.css">
+<link rel="stylesheet" href="custom-select.css">
+</head>
+<body>
+<main class="wrap wide">
+  <header class="bar">
+    <h2>访问统计</h2>
+    <div class="bar-right">
+      <select id="days" data-custom>
+        <option value="today">今日</option>
+        <option value="yesterday">昨天</option>
+        <option value="7" selected>最近 7 天</option>
+        <option value="14">最近 14 天</option>
+        <option value="30">最近 30 天</option>
+      </select>
+      <a class="ghost" href="/">← 主页</a>
+    </div>
+  </header>
+
+  <section id="gate" class="card">
+    <p class="hint">输入访问密钥查看统计</p>
+    <div class="row">
+      <input id="key" type="password" placeholder="访问密钥" autocomplete="current-password">
+      <button id="go">查看</button>
+    </div>
+    <p id="gate-msg" class="msg"></p>
+  </section>
+
+  <section id="dash" hidden>
+    <div class="cards" id="cards"></div>
+
+    <div class="cards" id="today"></div>
+
+    <div class="card">
+      <h3 id="hourly-title">今日每小时</h3>
+      <div id="hourly" class="chart"></div>
+    </div>
+
+    <div class="card" id="daily-card">
+      <h3>每日访问</h3>
+      <div id="daily" class="chart"></div>
+    </div>
+
+    <div class="grid2">
+      <div class="card"><h3>设备</h3><div id="devices" class="bars"></div></div>
+      <div class="card"><h3>浏览器</h3><div id="browsers" class="bars"></div></div>
+    </div>
+
+    <div class="grid2">
+      <div class="card"><h3>热门路径</h3><div id="paths" class="bars"></div></div>
+      <div class="card"><h3>地区</h3><div id="countries" class="bars"></div></div>
+    </div>
+
+    <div class="card"><h3>状态码</h3><div id="status" class="bars"></div></div>
+    <p id="err" class="msg"></p>
+  </section>
+</main>
+<script src="js/custom-select.js"></script>
+<script src="stats.js"></script>
+</body>
+</html>

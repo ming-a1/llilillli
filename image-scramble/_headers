@@ -1,0 +1,35 @@
+# Cloudflare Pages 自定义响应头
+# 策略：HTML 每次校验（保证更新即时），资源带版本号且永久缓存（保证速度），SW 不缓存
+
+/css/styles.css
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/app.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/js/theme-init.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/vendor/qrcode.min.js
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/icon-180.png
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/icon-32.png
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/icon-192.png
+  Cache-Control: public, max-age=31536000, immutable
+
+/assets/icon-512.png
+  Cache-Control: public, max-age=31536000, immutable
+
+/sw.js
+  Cache-Control: no-cache
+
+/index.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+/
+  Cache-Control: public, max-age=0, must-revalidate

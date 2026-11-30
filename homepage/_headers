@@ -1,0 +1,6 @@
+# Pages 默认已给 HTML 加 no-cache；这里只为带版本号的静态资源加长缓存
+/*.css
+  Cache-Control: public, max-age=31536000, immutable
+
+/*.js
+  Cache-Control: public, max-age=31536000, immutable

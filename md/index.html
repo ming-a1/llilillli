@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Markdown 编辑器 · llilillli.cn</title>
+<meta name="description" content="全语法 Markdown 编辑器：实时预览、自动保存、导出导入。">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230f172a'/%3E%3Crect x='2' y='2' width='13' height='13' fill='%232563eb'/%3E%3Crect x='17' y='2' width='13' height='13' fill='%237c3aed'/%3E%3Crect x='2' y='17' width='13' height='13' fill='%2310b981'/%3E%3Cpath d='M17 30 L30 17 L30 30 Z' fill='%23f59e0b'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="https://llilillli.cn/">llilillli<span>.cn</span> / md</a>
+  <div class="actions">
+    <button id="btn-sample" class="edit-only" title="载入语法示例">示例</button>
+    <button id="btn-import" class="edit-only" title="导入 .md 文件">导入</button>
+    <button id="btn-md" title="导出 Markdown（Ctrl+S）">导出 .md</button>
+    <button id="btn-html" title="导出独立 HTML">导出 .html</button>
+    <button id="btn-print" title="打印 / 存为 PDF">打印</button>
+    <button id="btn-clear" class="danger edit-only" title="清空文档">清空</button>
+    <button id="btn-toc" title="侧边目录（大纲）">目录</button>
+    <button id="btn-theme" title="切换主题">暗色</button>
+  </div>
+</header>
+
+<nav class="toolbar" id="toolbar" aria-label="Markdown 工具栏">
+  <button data-ins="h1" title="一级标题">H1</button>
+  <button data-ins="h2" title="二级标题">H2</button>
+  <button data-ins="h3" title="三级标题">H3</button>
+  <span class="sep"></span>
+  <button data-ins="bold" title="粗体 Ctrl+B"><b>B</b></button>
+  <button data-ins="italic" title="斜体 Ctrl+I"><i>I</i></button>
+  <button data-ins="strike" title="删除线">S̶</button>
+  <button data-ins="code" title="行内代码">`</button>
+  <span class="sep"></span>
+  <button data-ins="ul" title="无序列表">• 列表</button>
+  <button data-ins="ol" title="有序列表">1. 列表</button>
+  <button data-ins="task" title="任务列表">☑ 任务</button>
+  <button data-ins="quote" title="引用">❝ 引用</button>
+  <span class="sep"></span>
+  <button data-ins="codeblock" title="代码块">```</button>
+  <button data-ins="table" title="表格">▦ 表格</button>
+  <button data-ins="link" title="链接 Ctrl+K">🔗 链接</button>
+  <button data-ins="image" title="图片">🖼 图片</button>
+  <button data-ins="hr" title="分割线">▬</button>
+  <button data-ins="toc" title="在光标处插入 [TOC] 目录块">TOC</button>
+  <button data-ins="footnote" title="脚注">脚注</button>
+  <button data-ins="deflist" title="定义列表">定义</button>
+</nav>
+
+<main class="split" id="split">
+  <section class="pane" data-pane="edit">
+    <textarea id="src" spellcheck="false" placeholder="在这里写 Markdown…（支持拖入 .md 文件）"></textarea>
+  </section>
+  <section class="pane" data-pane="preview">
+    <div class="pv-scroll" id="outScroll">
+      <article id="out" class="markdown-body"></article>
+    </div>
+  </section>
+</main>
+
+<aside class="toc-rail" id="tocRail" aria-label="侧边目录">
+  <p class="toc-rail-title">目录</p>
+  <ol class="toc-rail-list" id="tocList"></ol>
+</aside>
+
+<footer class="statusbar">
+  <span id="saved" class="chip">已保存</span>
+  <span id="stats" class="chip">0 字符</span>
+  <span class="spacer"></span>
+  <div class="pane-switch" role="tablist" aria-label="视图切换">
+    <button data-go="edit" class="on" role="tab" title="编辑视图（Ctrl/⌘ + E 切换）">编辑</button>
+    <button data-go="preview" role="tab" title="预览视图（Ctrl/⌘ + E 切换）">预览</button>
+  </div>
+  <span class="hint">GFM · Ctrl/⌘+E 切换编辑/预览</span>
+</footer>
+
+<input type="file" id="file" accept=".md,.markdown,.txt,text/markdown,text/plain" hidden>
+<script src="vendor/markdown-it.min.js"></script>
+<script src="vendor/markdown-it-footnote.min.js"></script>
+<script src="vendor/markdown-it-task-lists.min.js"></script>
+<script src="vendor/markdown-it-deflist.min.js"></script>
+<script src="js/ui-dialog.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
