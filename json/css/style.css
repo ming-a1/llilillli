@@ -107,6 +107,12 @@ textarea { resize: vertical; min-height: 130px; font-family: var(--mono); font-s
 }
 
 /* ---------- JSON 工具箱专用 ---------- */
+/* 更宽的编辑区 */
+.wrap { max-width: 1240px; }
+.panes { gap: 16px; }
+.pane textarea { min-height: 480px; font-size: 13.5px; line-height: 1.65; }
+.toolrow button { padding: 8px 14px; }
+.pathrow input { font-size: 13.5px; padding: 10px 12px; }
 .toolrow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .toolrow .spacer { flex: 1; }
 .seg { display: flex; border: 1px solid var(--border-2); }
@@ -132,7 +138,10 @@ textarea { resize: vertical; min-height: 130px; font-family: var(--mono); font-s
 }
 .pane textarea:focus { box-shadow: none; }
 @media (max-width: 760px) {
+  .wrap { max-width: 100%; }
   .panes { grid-template-columns: 1fr; }
-  .pane textarea { min-height: 180px; }
+  .pane textarea { min-height: 200px; font-size: 14px; }
   .toolrow button { flex: 1 1 auto; }
+  .toolrow .seg { width: 100%; }
+  .toolrow .seg button { flex: 1; }
 }
