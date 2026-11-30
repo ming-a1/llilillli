@@ -134,6 +134,16 @@
     setTimeout(() => { $('btnCopy').textContent = '复制输出'; }, 1200);
   };
 
+  $('btnDlOut').onclick = () => {
+    const txt = outEl.value;
+    if (!txt) { setMsg('输出为空', ''); return; }
+    const url = URL.createObjectURL(new Blob([txt], { type: 'application/json;charset=utf-8' }));
+    const a = document.createElement('a');
+    a.href = url; a.download = 'output.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 3000);
+  };
+
   $('btnClear').onclick = () => { inputEl.value = ''; outEl.value = ''; $('path').value = ''; setMsg('已清空'); statsEl.textContent = ''; $('inCnt').textContent = '0 字节'; $('outCnt').textContent = '0 字节'; };
 
   $('btnSample').onclick = () => {

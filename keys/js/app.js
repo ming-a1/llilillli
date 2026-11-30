@@ -105,6 +105,7 @@
       $('outPriv').textContent = last.privPem;
       $('outJwk').textContent = last.jwk;
       result.hidden = false;
+      $('btnZip').disabled = false;
       msgEl.textContent = `已生成 ${cfg.label} 密钥对，请立即保存私钥。`;
       result.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } catch (e) {
@@ -139,16 +140,88 @@
       setTimeout(() => { copy.textContent = '复制'; }, 1200);
     }
     if (dl) {
-      const isPriv = dl.dataset.dl === 'priv';
-      const content = isPriv ? last.privPem : last.pubPem;
-      const name = isPriv ? 'id_private.pem' : 'id_public.pem';
-      const url = URL.createObjectURL(new Blob([content], { type: 'text/plain' }));
-      const a = document.createElement('a');
-      a.href = url; a.download = name;
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 3000);
+      const kind = dl.dataset.dl;
+      const map = {
+        priv: { content: last.privPem, name: 'id_private.pem', type: 'text/plain' },
+        pub: { content: last.pubPem, name: 'id_public.pem', type: 'text/plain' },
+        ssh: { content: last.ssh + '\n', name: 'id_public.openssh.pub', type: 'text/plain' },
+        fp: { content: last.fp + '\n', name: 'fingerprint.txt', type: 'text/plain' },
+        jwk: { content: last.jwk, name: 'public.jwk.json', type: 'application/json' },
+      }[kind];
+      if (map) download(new Blob([map.content], { type: map.type }), map.name);
     }
   });
+
+  // ---------- 下载 / 打包 ----------
+  function download(blob, name) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 3000);
+  }
+
+  const CRC_TABLE = (() => {
+    const t = new Uint32Array(256);
+    for (let n = 0; n < 256; n++) {
+      let c = n;
+      for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1;
+      t[n] = c >>> 0;
+    }
+    return t;
+  })();
+  const crc32 = u8 => {
+    let c = 0xFFFFFFFF;
+    for (let i = 0; i < u8.length; i++) c = CRC_TABLE[(c ^ u8[i]) & 255] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  };
+  function buildZip(entries) {
+    const enc = new TextEncoder();
+    const parts = [], central = [];
+    let offset = 0;
+    for (const e of entries) {
+      const name = enc.encode(e.name);
+      const data = e.data;
+      const crc = crc32(data), size = data.length;
+      const lh = new Uint8Array(30 + name.length);
+      const v = new DataView(lh.buffer);
+      v.setUint32(0, 0x04034B50, true); v.setUint16(4, 20, true); v.setUint16(6, 0x0800, true);
+      v.setUint16(8, 0, true); v.setUint16(10, 0, true); v.setUint16(12, 0x0021, true);
+      v.setUint32(14, crc, true); v.setUint32(18, size, true); v.setUint32(22, size, true);
+      v.setUint16(26, name.length, true); v.setUint16(28, 0, true);
+      lh.set(name, 30);
+      parts.push(lh, data);
+      const cd = new Uint8Array(46 + name.length);
+      const w = new DataView(cd.buffer);
+      w.setUint32(0, 0x02014B50, true); w.setUint16(4, 20, true); w.setUint16(6, 20, true);
+      w.setUint16(8, 0x0800, true); w.setUint16(10, 0, true); w.setUint16(12, 0, true); w.setUint16(14, 0x0021, true);
+      w.setUint32(16, crc, true); w.setUint32(20, size, true); w.setUint32(24, size, true);
+      w.setUint16(28, name.length, true); w.setUint32(42, offset, true);
+      cd.set(name, 46);
+      central.push(cd);
+      offset += lh.length + size;
+    }
+    const cdSize = central.reduce((a, b) => a + b.length, 0);
+    const eocd = new Uint8Array(22);
+    const d = new DataView(eocd.buffer);
+    d.setUint32(0, 0x06054B50, true);
+    d.setUint16(8, entries.length, true); d.setUint16(10, entries.length, true);
+    d.setUint32(12, cdSize, true); d.setUint32(16, offset, true);
+    return new Blob([...parts, ...central, eocd], { type: 'application/zip' });
+  }
+
+  $('btnZip').onclick = () => {
+    if (!last) return;
+    const enc = new TextEncoder();
+    const zip = buildZip([
+      { name: 'id_private.pem', data: enc.encode(last.privPem) },
+      { name: 'id_public.pem', data: enc.encode(last.pubPem) },
+      { name: 'id_public.openssh.pub', data: enc.encode(last.ssh + '\n') },
+      { name: 'fingerprint.txt', data: enc.encode(last.fp + '\n') },
+      { name: 'public.jwk.json', data: enc.encode(last.jwk) },
+    ]);
+    download(zip, 'keys-' + algo + '.zip');
+  };
 
   // 主题
   const themeBtn = $('theme');

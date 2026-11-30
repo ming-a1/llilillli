@@ -29,6 +29,7 @@
         <button data-algo="ed25519" type="button">Ed25519</button>
       </div>
       <span class="spacer"></span>
+      <button id="btnZip" type="button" class="ghost" disabled>打包下载</button>
       <button id="btnGen" type="button" class="primary">生成密钥对</button>
     </div>
     <p class="msg" id="msg">私钥在本地生成，不会上传；生成后仅展示这一次，请及时保存。</p>
@@ -38,12 +39,14 @@
     <div class="outhead">
       <h3>OpenSSH 公钥</h3>
       <button class="ghost mini" data-copy="ssh" type="button">复制</button>
+      <button class="ghost mini" data-dl="ssh" type="button">下载</button>
     </div>
     <pre class="out" id="outSsh"></pre>
 
     <div class="outhead">
       <h3>公钥指纹（SHA-256）</h3>
       <button class="ghost mini" data-copy="fp" type="button">复制</button>
+      <button class="ghost mini" data-dl="fp" type="button">下载</button>
     </div>
     <pre class="out" id="outFp"></pre>
 
@@ -64,6 +67,7 @@
     <div class="outhead">
       <h3>公钥 JWK</h3>
       <button class="ghost mini" data-copy="jwk" type="button">复制</button>
+      <button class="ghost mini" data-dl="jwk" type="button">下载</button>
     </div>
     <pre class="out" id="outJwk"></pre>
   </section>

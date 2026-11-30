@@ -121,6 +121,16 @@
     setTimeout(() => { $('btnCopyReplace').textContent = '复制'; }, 1200);
   };
 
+  $('btnDlReplace').onclick = () => {
+    const txt = replacedEl.textContent;
+    if (!txt) return;
+    const url = URL.createObjectURL(new Blob([txt], { type: 'text/plain;charset=utf-8' }));
+    const a = document.createElement('a');
+    a.href = url; a.download = 'regex-replaced.txt';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 3000);
+  };
+
   let timer = 0;
   const debounce = () => { clearTimeout(timer); timer = setTimeout(run, 120); };
   patternEl.addEventListener('input', debounce);
