@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>Lumina Chat · PWA 图标生成器</title>
+  <style>
+    body { font-family: "Segoe UI", "Microsoft YaHei", sans-serif; background: #12141a; color: #e8eaee; padding: 40px; }
+    h1 { font-size: 20px; }
+    p { color: #9aa2ae; font-size: 13px; line-height: 1.8; }
+    .row { display: flex; gap: 24px; margin: 24px 0; align-items: flex-end; flex-wrap: wrap; }
+    .card { text-align: center; }
+    canvas { border-radius: 18px; box-shadow: 0 10px 30px -12px rgba(124, 92, 255, 0.6); background: #1c1f26; }
+    button { margin-top: 12px; padding: 10px 22px; border: none; border-radius: 10px; background: linear-gradient(135deg, #aebbf8, #93a6f4); color: #17202e; font-weight: 600; cursor: pointer; }
+    code { background: #22262e; padding: 2px 8px; border-radius: 6px; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <h1>🎨 PWA 图标生成器</h1>
+  <p>点击按钮下载 <code>icon-192.png</code> 与 <code>icon-512.png</code>，保存到 <code>assets/</code> 目录（与本页同级）。<br />
+     然后用 <code>python -m http.server 8080</code> 启动本地服务并访问 <code>http://localhost:8080</code>，即可触发安装提示。</p>
+  <div class="row">
+    <div class="card">
+      <canvas id="c192" width="192" height="192"></canvas>
+      <div><button onclick="download('c192','icon-192.png')">下载 192px</button></div>
+    </div>
+    <div class="card">
+      <canvas id="c512" width="512" height="512"></canvas>
+      <div><button onclick="download('c512','icon-512.png')">下载 512px</button></div>
+    </div>
+  </div>
+  <p>图标为紫青渐变圆角方块 + 双圆点（与应用图标一致）。若想换图案，改本页 draw() 后重新生成即可。</p>
+  <script>
+    function draw(id, size) {
+      var c = document.getElementById(id);
+      var ctx = c.getContext("2d");
+      var r = size * 0.22;
+      var g = ctx.createLinearGradient(0, 0, size, size);
+      g.addColorStop(0, "#7c5cff");
+      g.addColorStop(1, "#26c6ff");
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(0, 0, size, size, r); else ctx.rect(0, 0, size, size);
+      ctx.fillStyle = g;
+      ctx.fill();
+      var dot = size * 0.115;
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(size * 0.345, size * 0.5, dot, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 0.75;
+      ctx.beginPath();
+      ctx.arc(size * 0.655, size * 0.5, dot, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+    function download(id, name) {
+      document.getElementById(id).toBlob(function (blob) {
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = name;
+        a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+      }, "image/png");
+    }
+    draw("c192", 192);
+    draw("c512", 512);
+  </script>
+</body>
+</html>

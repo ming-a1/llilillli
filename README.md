@@ -26,6 +26,12 @@
 
 浏览器本地查看 SQLite 数据库（`.db` / `.sqlite` 等），数据不出本机。
 
+## Lumina Chat
+
+<https://chat.llilillli.cn/>
+
+多供应商 AI 聚合聊天：自定义 Base URL + API Key，流式输出、多会话、Markdown/公式/图表渲染，密钥只存本地。
+
 ## 主页
 
 <https://llilillli.cn/>
