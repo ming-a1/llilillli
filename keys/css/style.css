@@ -113,6 +113,8 @@ textarea { resize: vertical; min-height: 130px; font-family: var(--mono); font-s
 .seg button { border: 0; border-right: 1px solid var(--border-2); padding: 7px 12px; font-size: 12.5px; }
 .seg button:last-child { border-right: 0; }
 .seg button.on { background: rgba(37,99,235,.08); color: var(--blue); }
+button:disabled { opacity: .4; cursor: default; }
+button:disabled:hover { border-color: var(--border-2); color: var(--sub); }
 button.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
 button.primary:hover { filter: brightness(1.06); color: #fff; }
 .outhead { display: flex; align-items: center; gap: 8px; margin: 16px 0 6px; }
