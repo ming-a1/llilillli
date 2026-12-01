@@ -126,6 +126,22 @@ button.primary:hover { filter: brightness(1.06); color: #fff; }
 .out.danger { border-left-color: var(--red); }
 #result h3 + .out { margin-top: 0; }
 @media (max-width: 640px) {
-  .seg button { flex: 1 1 auto; }
-  .toolrow #btnGen { flex: 1 1 100%; }
+  /* 算法选择：改为独立的方块按钮，避免分段控件换行后边框错乱 */
+  .seg {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+    width: 100%; border: 0;
+  }
+  .seg button {
+    border: 1px solid var(--border-2); padding: 10px 4px; font-size: 12px;
+    flex: none;
+  }
+  .seg button.on { border-color: var(--blue); background: rgba(37, 99, 235, .08); }
+  .toolrow { flex-direction: column; align-items: stretch; gap: 10px; }
+  .toolrow .spacer { display: none; }
+  .toolrow #btnZip, .toolrow #btnGen { width: 100%; }
+  .toolrow #btnZip { order: 2; }
+  .toolrow #btnGen { order: 1; padding: 13px; font-size: 15px; }
+  .msg { margin-top: 2px; }
 }
+
+.msg.info { color: var(--muted); }
