@@ -1,12 +1,30 @@
+/* 与主站 llilillli.cn 同一套主题变量 */
 :root {
-  --bg: #1a1c1e; --text: #eef1f5; --sub: #6ea8fe; --muted: #8b93a1;
-  --btn-bg: rgba(255,255,255,.06); --btn-border: rgba(255,255,255,.16); --btn-text: #c9d1dd;
-  --font: "Inter", "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  --bg: #f6f7fa; --card: #ffffff; --text: #111827; --sub: #6b7280;
+  --muted: #9ca3af; --border: #e5e7eb; --border-2: #d1d5db;
+  --blue: #2563eb; --violet: #7c3aed; --green: #10b981; --amber: #f59e0b;
+  --btn-bg: #ffffff; --btn-text: #6b7280; --grid: rgba(37, 99, 235, .035);
+  --font: "Inter", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0d1017; --card: #141922; --text: #e7ebf3; --sub: #9aa3b2;
+    --muted: #7d8896; --border: #262d38; --border-2: #353e4c;
+    --btn-bg: #141922; --btn-text: #9aa3b2; --grid: rgba(37, 99, 235, .05);
+  }
 }
 html[data-theme="light"] {
-  --bg: #f4f5f7; --text: #17181a; --sub: #2563eb; --muted: #6b7280;
-  --btn-bg: rgba(0,0,0,.04); --btn-border: rgba(0,0,0,.14); --btn-text: #4b5563;
+  --bg: #f6f7fa; --card: #ffffff; --text: #111827; --sub: #6b7280;
+  --muted: #9ca3af; --border: #e5e7eb; --border-2: #d1d5db;
+  --btn-bg: #ffffff; --btn-text: #6b7280; --grid: rgba(37, 99, 235, .035);
 }
+html[data-theme="dark"] {
+  --bg: #0d1017; --card: #141922; --text: #e7ebf3; --sub: #9aa3b2;
+  --muted: #7d8896; --border: #262d38; --border-2: #353e4c;
+  --btn-bg: #141922; --btn-text: #9aa3b2; --grid: rgba(37, 99, 235, .05);
+}
+
 * { box-sizing: border-box; }
 html, body { height: 100%; }
 html { -webkit-text-size-adjust: 100%; }
@@ -14,7 +32,11 @@ body {
   margin: 0; min-height: 100vh; min-height: 100dvh;
   display: flex; align-items: center; justify-content: center;
   background: var(--bg); color: var(--text); font-family: var(--font);
-  overflow: hidden; transition: background .25s, color .25s;
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 22px 22px;
+  overflow: hidden; transition: background-color .25s, color .25s;
   -webkit-font-smoothing: antialiased; user-select: none;
   padding: env(safe-area-inset-top) 16px env(safe-area-inset-bottom);
 }
@@ -28,17 +50,22 @@ body {
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum";
   white-space: nowrap;
+  color: var(--text);
 }
-.time .meridiem { font-size: .26em; font-weight: 400; color: var(--muted); margin-left: .2em; vertical-align: super; letter-spacing: 0; }
+.time .meridiem {
+  font-size: .26em; font-weight: 400; color: var(--muted);
+  margin-left: .2em; vertical-align: super; letter-spacing: 0;
+}
 .date {
   margin-top: clamp(10px, 2vh, 22px);
   font-size: clamp(14px, 2.4vw, 22px);
-  color: var(--sub);
+  color: var(--blue);
   letter-spacing: 1px;
   font-variant-numeric: tabular-nums;
 }
 .week { margin-top: 6px; font-size: clamp(12px, 1.8vw, 16px); color: var(--muted); letter-spacing: 2px; }
 
+/* 控制按钮：与主站一致（白底细边框，悬停变蓝） */
 .controls {
   position: fixed; top: 16px; right: 16px; display: flex; gap: 8px; z-index: 10;
   opacity: .38; transition: opacity .25s;
@@ -47,19 +74,19 @@ body {
 .controls:hover, .controls.show { opacity: 1; }
 .controls button {
   font: inherit; font-size: 12px; padding: 6px 11px; cursor: pointer;
-  background: var(--btn-bg); color: var(--btn-text); border: 1px solid var(--btn-border);
+  background: var(--btn-bg); color: var(--btn-text);
+  border: 1px solid var(--border-2);
   transition: border-color .15s, color .15s;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
-.controls button:hover { border-color: var(--sub); color: var(--sub); }
+.controls button:hover { border-color: var(--blue); color: var(--blue); }
 
 @media (max-width: 520px) {
   .controls { top: 10px; right: 10px; gap: 6px; }
   .controls button { padding: 6px 9px; font-size: 11px; }
   .clock { transform: none; }
 }
-/* 全屏时钟模式 */
 body.fullscreen { padding: 0; }
 body.fullscreen .controls { opacity: 0; }
 body.fullscreen .controls:hover { opacity: 1; }

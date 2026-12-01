@@ -121,17 +121,27 @@
   btnHour.onclick = () => { prefs.hour12 = !prefs.hour12; savePrefs(); syncButtons(); paint(new Date()); };
   btnSec.onclick = () => { prefs.seconds = !prefs.seconds; savePrefs(); syncButtons(); paint(new Date()); };
 
+  // 主题：默认跟随系统（与主站一致），手动切换后记住
+  const sysDark = () => matchMedia('(prefers-color-scheme: dark)').matches;
+  const effective = () => document.documentElement.dataset.theme || (sysDark() ? 'dark' : 'light');
   const applyTheme = t => {
-    document.documentElement.dataset.theme = t;
-    btnTheme.textContent = t === 'dark' ? '亮色' : '深色';
-    document.querySelector('meta[name="theme-color"]').setAttribute('content', t === 'dark' ? '#1a1c1e' : '#f4f5f7');
-    try { localStorage.setItem('clock-theme', t); } catch (e) { }
+    if (t) document.documentElement.dataset.theme = t;
+    else document.documentElement.removeAttribute('data-theme');
+    const cur = effective();
+    btnTheme.textContent = cur === 'dark' ? '亮色' : '暗色';
+    document.querySelector('meta[name="theme-color"]')
+      .setAttribute('content', cur === 'dark' ? '#0d1017' : '#f6f7fa');
   };
-  btnTheme.onclick = () => applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+  btnTheme.onclick = () => {
+    const next = effective() === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem('clock-theme', next); } catch (e) { }
+    applyTheme(next);
+  };
 
-  let th = 'dark';
-  try { th = localStorage.getItem('clock-theme') || 'dark'; } catch (e) { }
-  applyTheme(th);
+  let th = null;
+  try { th = localStorage.getItem('clock-theme'); } catch (e) { }
+  applyTheme(th);   // 没存过则留空 → 跟随系统
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => applyTheme(null));
 
   btnFull.onclick = toggleFullscreen;
   function toggleFullscreen() {
