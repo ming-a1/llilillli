@@ -1,4 +1,4 @@
-// 密钥生成器：WebCrypto 本地生成 RSA / ECDSA / Ed25519，导出 PEM + OpenSSH
+// 密钥生成：WebCrypto 本地生成 RSA / ECDSA / Ed25519，导出 PEM + OpenSSH
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);

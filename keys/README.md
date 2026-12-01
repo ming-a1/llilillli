@@ -1,4 +1,4 @@
-# 密钥生成器
+# 密钥生成
 
 浏览器本地生成密钥对（WebCrypto），导出 PEM / OpenSSH 公钥 / JWK / 指纹。
 
