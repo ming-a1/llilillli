@@ -137,7 +137,10 @@ button.primary:hover { filter: brightness(1.06); color: #fff; }
     border: 1px solid var(--border-2); padding: 10px 4px; font-size: 12px;
     flex: none;
   }
+  /* 覆盖桌面端的 last-child 去右边框规则，保证每块都有完整边框 */
+  .seg button:last-child { border-right: 1px solid var(--border-2); }
   .seg button.on { border-color: var(--blue); background: rgba(37, 99, 235, .08); }
+  .seg button.on:last-child { border-right-color: var(--blue); }
   .toolrow { flex-direction: column; align-items: stretch; gap: 10px; }
   .toolrow .spacer { display: none; }
   .toolrow #btnZip, .toolrow #btnGen { width: 100%; }
