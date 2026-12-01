@@ -44,6 +44,12 @@
 
 浏览器本地生成 RSA / ECDSA / Ed25519 密钥对，导出 PEM、OpenSSH 公钥与指纹。
 
+## 时钟
+
+<https://clock.llilillli.cn/>
+
+全屏大字时钟：时间 + 公历农历日期，支持 12/24 小时、全屏显示。
+
 ## 主页
 
 <https://llilillli.cn/>

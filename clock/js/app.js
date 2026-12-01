@@ -1,0 +1,168 @@
+// 时钟：大字时间 + 公历/农历日期（农历数据覆盖 1900–2100）
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const timeEl = $('time'), dateEl = $('date'), weekEl = $('week');
+
+  // ---------- 农历 ----------
+  const lunarInfo = [0x04bd8,0x04ae0,0x0a570,0x054d5,0x0d260,0x0d950,0x16554,0x056a0,0x09ad0,0x055d2,
+0x04ae0,0x0a5b6,0x0a4d0,0x0d250,0x1d255,0x0b540,0x0d6a0,0x0ada2,0x095b0,0x14977,
+0x04970,0x0a4b0,0x0b4b5,0x06a50,0x06d40,0x1ab54,0x02b60,0x09570,0x052f2,0x04970,
+0x06566,0x0d4a0,0x0ea50,0x16a95,0x05ad0,0x02b60,0x186e3,0x092e0,0x1c8d7,0x0c950,
+0x0d4a0,0x1d8a6,0x0b550,0x056a0,0x1a5b4,0x025d0,0x092d0,0x0d2b2,0x0a950,0x0b557,
+0x06ca0,0x0b550,0x15355,0x04da0,0x0a5b0,0x14573,0x052b0,0x0a9a8,0x0e950,0x06aa0,
+0x0aea6,0x0ab50,0x04b60,0x0aae4,0x0a570,0x05260,0x0f263,0x0d950,0x05b57,0x056a0,
+0x096d0,0x04dd5,0x04ad0,0x0a4d0,0x0d4d4,0x0d250,0x0d558,0x0b540,0x0b5a0,0x195a6,
+0x095b0,0x049b0,0x0a974,0x0a4b0,0x0b27a,0x06a50,0x06d40,0x0af46,0x0ab60,0x09570,
+0x04af5,0x04970,0x064b0,0x074a3,0x0ea50,0x06b58,0x055c0,0x0ab60,0x096d5,0x092e0,
+0x0c960,0x0d954,0x0d4a0,0x0da50,0x07552,0x056a0,0x0abb7,0x025d0,0x092d0,0x0cab5,
+0x0a950,0x0b4a0,0x0baa4,0x0ad50,0x055d9,0x04ba0,0x0a5b0,0x15176,0x052b0,0x0a930,
+0x07954,0x06aa0,0x0ad50,0x05b52,0x04b60,0x0a6e6,0x0a4e0,0x0d260,0x0ea65,0x0d530,
+0x05aa0,0x076a3,0x096d0,0x04afb,0x04ad0,0x0a4d0,0x1d0b6,0x0d250,0x0d520,0x0dd45,
+0x0b5a0,0x056d0,0x055b2,0x049b0,0x0a577,0x0a4b0,0x0aa50,0x1b255,0x06d20,0x0ada0,
+0x14b63,0x09370,0x049f8,0x04970,0x064b0,0x168a6,0x0ea50,0x06b20,0x1a6c4,0x0aae0,
+0x0a2e0,0x0d2e3,0x0c960,0x0d557,0x0d4a0,0x0da50,0x05d55,0x056a0,0x0a6d0,0x055d4,
+0x052d0,0x0a9b8,0x0a950,0x0b4a0,0x0b6a6,0x0ad50,0x055a0,0x0aba4,0x0a5b0,0x052b0,
+0x0b273,0x06930,0x07337,0x06aa0,0x0ad50,0x14b55,0x04b60,0x0a570,0x054e4,0x0d160,
+0x0e968,0x0d520,0x0daa0,0x16aa6,0x056d0,0x04ae0,0x0a9d4,0x0a2d0,0x0d150,0x0f252,0x0d520];
+
+  const leapMonth = y => lunarInfo[y - 1900] & 0xf;
+  const leapDays = y => (leapMonth(y) ? ((lunarInfo[y - 1900] & 0x10000) ? 30 : 29) : 0);
+  const monthDays = (y, m) => ((lunarInfo[y - 1900] & (0x10000 >> m)) ? 30 : 29);
+  const lYearDays = y => {
+    let sum = 348;
+    for (let i = 0x8000; i > 0x8; i >>= 1) sum += (lunarInfo[y - 1900] & i) ? 1 : 0;
+    return sum + leapDays(y);
+  };
+
+  function solar2lunar(y, m, d) {
+    let offset = Math.floor((Date.UTC(y, m - 1, d) - Date.UTC(1900, 0, 31)) / 86400000);
+    let temp = 0, i;
+    for (i = 1900; i < 2101 && offset > 0; i++) { temp = lYearDays(i); offset -= temp; }
+    if (offset < 0) { offset += temp; i--; }
+    const lYear = i;
+    const leap = leapMonth(lYear);
+    let isLeap = false, i2;
+    for (i2 = 1; i2 < 13 && offset > 0; i2++) {
+      if (leap > 0 && i2 === leap + 1 && !isLeap) { --i2; isLeap = true; temp = leapDays(lYear); }
+      else temp = monthDays(lYear, i2);
+      if (isLeap && i2 === leap + 1) isLeap = false;
+      offset -= temp;
+    }
+    if (offset === 0 && leap > 0 && i2 === leap + 1) {
+      if (isLeap) isLeap = false; else { isLeap = true; --i2; }
+    }
+    if (offset < 0) { offset += temp; --i2; }
+    return { lYear, lMonth: i2, isLeap, lDay: offset + 1 };
+  }
+
+  const M_NAMES = ['正', '二', '三', '四', '五', '六', '七', '八', '九', '十', '冬', '腊'];
+  const D_NAMES = ['初一', '初二', '初三', '初四', '初五', '初六', '初七', '初八', '初九', '初十',
+    '十一', '十二', '十三', '十四', '十五', '十六', '十七', '十八', '十九', '二十',
+    '廿一', '廿二', '廿三', '廿四', '廿五', '廿六', '廿七', '廿八', '廿九', '三十'];
+  const lunarText = d => {
+    const l = solar2lunar(d.getFullYear(), d.getMonth() + 1, d.getDate());
+    return `${l.isLeap ? '闰' : ''}${M_NAMES[l.lMonth - 1]}月${D_NAMES[l.lDay - 1]}`;
+  };
+
+  // ---------- 显示 ----------
+  const pad = n => String(n).padStart(2, '0');
+  const WEEK = ['日', '一', '二', '三', '四', '五', '六'];
+  const prefs = {
+    hour12: false,
+    seconds: true,
+  };
+  try {
+    Object.assign(prefs, JSON.parse(localStorage.getItem('clock-prefs') || '{}'));
+  } catch (e) { }
+  const savePrefs = () => {
+    try { localStorage.setItem('clock-prefs', JSON.stringify(prefs)); } catch (e) { }
+  };
+
+  let lastDateKey = '';
+  function paint(now) {
+    let h = now.getHours();
+    const m = now.getMinutes(), s = now.getSeconds();
+    let meridiem = '';
+    if (prefs.hour12) {
+      meridiem = h < 12 ? 'AM' : 'PM';
+      h = h % 12 || 12;
+    }
+    const hh = prefs.hour12 ? String(h) : pad(h);
+    timeEl.innerHTML = prefs.seconds
+      ? `${hh}:${pad(m)}:<span>${pad(s)}</span>` + (meridiem ? `<span class="meridiem">${meridiem}</span>` : '')
+      : `${hh}:${pad(m)}` + (meridiem ? `<span class="meridiem">${meridiem}</span>` : '');
+
+    const key = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}`;
+    if (key !== lastDateKey) {
+      lastDateKey = key;
+      dateEl.textContent = `${now.getFullYear()}年${now.getMonth() + 1}月${now.getDate()}日 ${lunarText(now)}`;
+      weekEl.textContent = '星期' + WEEK[now.getDay()];
+    }
+  }
+
+  // 对齐到整秒，避免漂移
+  let timer = 0;
+  function tick() {
+    paint(new Date());
+    const now = Date.now();
+    timer = setTimeout(tick, 1000 - (now % 1000) + 8);
+  }
+
+  // ---------- 按钮 ----------
+  const btnHour = $('btnHour'), btnSec = $('btnSec'), btnTheme = $('btnTheme'), btnFull = $('btnFull');
+
+  function syncButtons() {
+    btnHour.textContent = prefs.hour12 ? '12 时' : '24 时';
+    btnSec.classList.toggle('on', prefs.seconds);
+    btnSec.textContent = prefs.seconds ? '秒' : '无秒';
+  }
+
+  btnHour.onclick = () => { prefs.hour12 = !prefs.hour12; savePrefs(); syncButtons(); paint(new Date()); };
+  btnSec.onclick = () => { prefs.seconds = !prefs.seconds; savePrefs(); syncButtons(); paint(new Date()); };
+
+  const applyTheme = t => {
+    document.documentElement.dataset.theme = t;
+    btnTheme.textContent = t === 'dark' ? '亮色' : '深色';
+    document.querySelector('meta[name="theme-color"]').setAttribute('content', t === 'dark' ? '#1a1c1e' : '#f4f5f7');
+    try { localStorage.setItem('clock-theme', t); } catch (e) { }
+  };
+  btnTheme.onclick = () => applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+
+  let th = 'dark';
+  try { th = localStorage.getItem('clock-theme') || 'dark'; } catch (e) { }
+  applyTheme(th);
+
+  btnFull.onclick = toggleFullscreen;
+  function toggleFullscreen() {
+    if (!document.fullscreenElement) {
+      (document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen || (() => { })).call(document.documentElement).catch(() => { });
+    } else {
+      (document.exitFullscreen || document.webkitExitFullscreen || (() => { })).call(document).catch(() => { });
+    }
+  }
+  document.addEventListener('fullscreenchange', () => {
+    document.body.classList.toggle('fullscreen', !!document.fullscreenElement);
+    btnFull.textContent = document.fullscreenElement ? '退出' : '全屏';
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'f' || e.key === 'F') toggleFullscreen();
+    else if (e.key === 's' || e.key === 'S') btnSec.onclick();
+    else if (e.key === 'h' || e.key === 'H') btnHour.onclick();
+    else if (e.key === 't' || e.key === 'T') btnTheme.onclick();
+  });
+
+  // 鼠标/触摸活动时显示控制器
+  let hideTimer = 0;
+  const showControls = () => {
+    const c = $('controls');
+    c.classList.add('show');
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(() => c.classList.remove('show'), 3000);
+  };
+  ['mousemove', 'touchstart', 'keydown'].forEach(ev => document.addEventListener(ev, showControls, { passive: true }));
+
+  syncButtons();
+  tick();
+})();

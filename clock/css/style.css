@@ -1,0 +1,65 @@
+:root {
+  --bg: #1a1c1e; --text: #eef1f5; --sub: #6ea8fe; --muted: #8b93a1;
+  --btn-bg: rgba(255,255,255,.06); --btn-border: rgba(255,255,255,.16); --btn-text: #c9d1dd;
+  --font: "Inter", "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+}
+html[data-theme="light"] {
+  --bg: #f4f5f7; --text: #17181a; --sub: #2563eb; --muted: #6b7280;
+  --btn-bg: rgba(0,0,0,.04); --btn-border: rgba(0,0,0,.14); --btn-text: #4b5563;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; min-height: 100vh; min-height: 100dvh;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--bg); color: var(--text); font-family: var(--font);
+  overflow: hidden; transition: background .25s, color .25s;
+  -webkit-font-smoothing: antialiased; user-select: none;
+  padding: env(safe-area-inset-top) 16px env(safe-area-inset-bottom);
+}
+
+.clock { text-align: center; transform: translateY(-2vh); }
+.time {
+  font-size: clamp(64px, 19vw, 190px);
+  font-weight: 200;
+  line-height: 1;
+  letter-spacing: 2px;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+  white-space: nowrap;
+}
+.time .meridiem { font-size: .26em; font-weight: 400; color: var(--muted); margin-left: .2em; vertical-align: super; letter-spacing: 0; }
+.date {
+  margin-top: clamp(10px, 2vh, 22px);
+  font-size: clamp(14px, 2.4vw, 22px);
+  color: var(--sub);
+  letter-spacing: 1px;
+  font-variant-numeric: tabular-nums;
+}
+.week { margin-top: 6px; font-size: clamp(12px, 1.8vw, 16px); color: var(--muted); letter-spacing: 2px; }
+
+.controls {
+  position: fixed; top: 16px; right: 16px; display: flex; gap: 8px; z-index: 10;
+  opacity: .38; transition: opacity .25s;
+  padding-top: env(safe-area-inset-top);
+}
+.controls:hover, .controls.show { opacity: 1; }
+.controls button {
+  font: inherit; font-size: 12px; padding: 6px 11px; cursor: pointer;
+  background: var(--btn-bg); color: var(--btn-text); border: 1px solid var(--btn-border);
+  transition: border-color .15s, color .15s;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.controls button:hover { border-color: var(--sub); color: var(--sub); }
+
+@media (max-width: 520px) {
+  .controls { top: 10px; right: 10px; gap: 6px; }
+  .controls button { padding: 6px 9px; font-size: 11px; }
+  .clock { transform: none; }
+}
+/* 全屏时钟模式 */
+body.fullscreen { padding: 0; }
+body.fullscreen .controls { opacity: 0; }
+body.fullscreen .controls:hover { opacity: 1; }
