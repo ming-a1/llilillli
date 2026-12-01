@@ -4,8 +4,11 @@
   --muted: #9ca3af; --border: #e5e7eb; --border-2: #d1d5db;
   --blue: #2563eb; --violet: #7c3aed; --green: #10b981; --amber: #f59e0b;
   --btn-bg: #ffffff; --btn-text: #6b7280; --grid: rgba(37, 99, 235, .035);
-  --font: "Inter", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
-  --mono: "JetBrains Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
+  /* 优先 iOS / macOS 的 SF Pro，其次 Android 的 Roboto，最后系统默认 */
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
+          "Helvetica Neue", "PingFang SC", "Hiragino Sans GB", "Roboto",
+          "Microsoft YaHei", system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", "Menlo", "Cascadia Code", Consolas, monospace;
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -52,9 +55,11 @@ body {
   line-height: 1;
   letter-spacing: 2px;
   font-variant-numeric: tabular-nums;
-  font-feature-settings: "tnum";
+  font-feature-settings: "tnum" 1, "case" 1;
+  font-synthesis: none;
   white-space: nowrap;
   color: var(--text);
+  -webkit-font-smoothing: antialiased;
 }
 .time .meridiem {
   font-size: .26em; font-weight: 400; color: var(--muted);
