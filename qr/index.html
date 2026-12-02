@@ -76,8 +76,12 @@
         <div class="opt">
           <span class="opt-lbl">颜色</span>
           <div class="colors">
-            <span class="cl" title="前景色"><input id="fg" type="color" value="#111827"></span>
-            <span class="cl" title="背景色"><input id="bg" type="color" value="#ffffff"></span>
+            <span class="swatch" id="fgSwatch" title="前景色" style="--c:#111827">
+              <input id="fg" type="color" value="#111827" aria-label="前景色">
+            </span>
+            <span class="swatch" id="bgSwatch" title="背景色" style="--c:#ffffff">
+              <input id="bg" type="color" value="#ffffff" aria-label="背景色">
+            </span>
             <div class="presets" id="presets">
               <button data-fg="#111827" data-bg="#ffffff" type="button" title="黑白"></button>
               <button data-fg="#2563eb" data-bg="#ffffff" type="button" title="蓝白"></button>

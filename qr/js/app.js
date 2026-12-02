@@ -52,8 +52,8 @@
       label: '日程', fields: [
         { k: 'title', ph: '日程标题' },
         { k: 'loc', ph: '地点（可选）' },
-        { k: 'start', ph: '开始时间', datetime: true },
-        { k: 'end', ph: '结束时间', datetime: true },
+        { k: 'start', ph: '开始时间，如 2026-12-02 10:00' },
+        { k: 'end', ph: '结束时间，如 2026-12-02 11:00' },
       ]
     },
   };
@@ -62,7 +62,9 @@
     const cfg = TYPES[state.type];
     $('fields').innerHTML = cfg.fields.map(f => {
       if (f.select) {
-        return `<select data-k="${f.k}">${f.select.map(o => `<option value="${o}">${o === 'nopass' ? '无密码' : o}</option>`).join('')}</select>`;
+        return `<div class="seg mini-seg" data-seg="${f.k}">${f.select.map((o, i) =>
+          `<button type="button" data-v="${o}" class="${i === 0 ? 'on' : ''}">${o === 'nopass' ? '无密码' : o}</button>`
+        ).join('')}</div>`;
       }
       if (f.area) return `<textarea data-k="${f.k}" placeholder="${f.ph}" spellcheck="false"></textarea>`;
       if (f.datetime) return `<input type="datetime-local" data-k="${f.k}">`;
@@ -73,9 +75,22 @@
       el.addEventListener('input', render);
       el.addEventListener('change', render);
     });
+    $('fields').querySelectorAll('[data-seg]').forEach(seg => {
+      seg.addEventListener('click', e => {
+        const b = e.target.closest('button[data-v]');
+        if (!b) return;
+        [...seg.children].forEach(x => x.classList.toggle('on', x === b));
+        render();
+      });
+    });
   }
 
   function val(k) {
+    const seg = $('fields').querySelector(`[data-seg="${k}"]`);
+    if (seg) {
+      const on = seg.querySelector('.on');
+      return on ? on.dataset.v : '';
+    }
     const el = $('fields').querySelector(`[data-k="${k}"]`);
     return el ? el.value.trim() : '';
   }
@@ -125,7 +140,13 @@
       case 'event': {
         const title = val('title');
         if (!title) return '';
-        const dt = s => s ? s.replace(/[-:]/g, '').replace('T', 'T') + '00' : '';
+        const dt = s => {
+          if (!s) return '';
+          const m = s.match(/(\d{4})-(\d{1,2})-(\d{1,2})(?:\s+|T)(\d{1,2}):(\d{2])?/);
+          if (!m) return '';
+          const p = n => String(n).padStart(2, '0');
+          return `${m[1]}${p(+m[2])}${p(+m[3])}T${p(+m[4])}${m[5] || '00'}00`;
+        };
         const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'BEGIN:VEVENT', 'SUMMARY:' + title];
         if (val('loc')) lines.push('LOCATION:' + val('loc'));
         if (dt(val('start'))) lines.push('DTSTART:' + dt(val('start')));
@@ -318,8 +339,14 @@
 
   $('size').oninput = () => { $('sizeVal').textContent = $('size').value + ' px'; render(); };
   $('margin').oninput = () => { $('marginVal').textContent = $('margin').value; render(); };
-  $('fg').oninput = render;
-  $('bg').oninput = render;
+  function syncSwatches() {
+    $('fgSwatch').style.setProperty('--c', $('fg').value);
+    $('bgSwatch').style.setProperty('--c', $('bg').value);
+  }
+  $('fg').oninput = () => { syncSwatches(); render(); };
+  $('bg').oninput = () => { syncSwatches(); render(); };
+  $('fg').onchange = syncSwatches;
+  $('bg').onchange = syncSwatches;
   $('capSize').oninput = () => { $('capVal').textContent = $('capSize').value; render(); };
   $('caption').oninput = render;
 
@@ -328,11 +355,12 @@
     if (!b) return;
     $('fg').value = b.dataset.fg;
     $('bg').value = b.dataset.bg;
+    syncSwatches();
     render();
   });
 
   $('btnReset').onclick = () => {
-    $('fg').value = '#111827'; $('bg').value = '#ffffff';
+    $('fg').value = '#111827'; $('bg').value = '#ffffff'; syncSwatches();
     $('size').value = 512; $('sizeVal').textContent = '512 px';
     $('margin').value = 4; $('marginVal').textContent = '4';
     $('caption').value = ''; $('capSize').value = 20; $('capVal').textContent = '20';
@@ -438,5 +466,6 @@
 
   buildFields();
   $('fields').querySelectorAll('input,textarea')[0].value = 'https://llilillli.cn';
+  syncSwatches();
   render();
 })();
