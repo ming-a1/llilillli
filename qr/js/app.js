@@ -1,4 +1,4 @@
-// 二维码工具：生成（多类型 / 样式 / 配色 / logo / 文字）+ 识别解码
+// 二维码工具：生成（多类型 / 样式 / 配色 / 嵌入文字）+ 识别解码
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
@@ -11,8 +11,6 @@
     style: 'square',
     ecl: 'M',
     rot: 0,
-    logo: null,        // Image
-    logoSize: 22,      // 百分比
   };
 
   // ---------------- 内容类型 ----------------
@@ -230,36 +228,12 @@
     c.fillStyle = bg; c.fillRect(0, 0, W, H);
     c.fillStyle = fg;
 
-    // Logo 区：计算"挖空"范围（logo 尺寸 + 2 个模块留白）
-    let hole = null, logoBox = null;
-    if (state.logo) {
-      const pct = state.logoSize / 100;
-      const maxSide = qrDim * pct;
-      const ratio = Math.min(maxSide / state.logo.width, maxSide / state.logo.height);
-      const lw = state.logo.width * ratio, lh = state.logo.height * ratio;
-      const lx = (W - lw) / 2, ly = (qrDim - lh) / 2;
-      // 留白跟随 Logo 尺寸：约为 Logo 的 5%，且不超过半个模块
-      const pad = Math.min(cell * 0.5, Math.min(lw, lh) * 0.05);
-      hole = {
-        x: lx - pad, y: ly - pad,
-        w: lw + pad * 2, h: lh + pad * 2,
-        r: Math.min(lw, lh) * 0.10,
-      };
-      logoBox = { x: lx, y: ly, w: lw, h: lh };
-    }
-
-    // 模块（Logo 覆盖区域的模块直接不画，形成干净空洞）
-    const insideHole = (x, y) => hole
-      && x >= hole.x && x <= hole.x + hole.w
-      && y >= hole.y && y <= hole.y + hole.h;
-
+    // 模块
     for (let r = 0; r < n; r++) {
       for (let col = 0; col < n; col++) {
         if (!qr.isDark(r, col)) continue;
         if (isFinderModule(r, col, n)) continue;
-        const mx = (col + margin) * cell, my = (r + margin) * cell;
-        if (insideHole(mx, my)) continue;
-        drawModule(c, mx, my, cell, state.style);
+        drawModule(c, (col + margin) * cell, (r + margin) * cell, cell, state.style);
       }
     }
     // 三个定位图案
@@ -267,17 +241,6 @@
     drawFinder(c, off, off, cell, state.style);
     drawFinder(c, off + (n - 7) * cell, off, cell, state.style);
     drawFinder(c, off, off + (n - 7) * cell, cell, state.style);
-
-    // Logo：先补齐圆角留白（覆盖边缘残留），再贴上图片
-    if (state.logo && hole && logoBox) {
-      c.save();
-      c.fillStyle = bg;
-      c.beginPath();
-      roundRect(c, hole.x, hole.y, hole.w, hole.h, hole.r);
-      c.fill();
-      c.drawImage(state.logo, logoBox.x, logoBox.y, logoBox.w, logoBox.h);
-      c.restore();
-    }
 
     // 嵌入文字
     if (cap) {
@@ -368,32 +331,11 @@
     render();
   });
 
-  // Logo
-  $('logoFile').onchange = () => {
-    const f = $('logoFile').files && $('logoFile').files[0];
-    if (!f) return;
-    const img = new Image();
-    img.onload = () => {
-      state.logo = img;
-      $('logoName').textContent = f.name.slice(0, 18);
-      render();
-    };
-    img.src = URL.createObjectURL(f);
-  };
-  $('logoClear').onclick = () => {
-    state.logo = null;
-    $('logoFile').value = '';
-    $('logoName').textContent = '上传图片';
-    render();
-  };
-  $('logoSize').oninput = () => { state.logoSize = Number($('logoSize').value); $('logoVal').textContent = state.logoSize + '%'; render(); };
-
   $('btnReset').onclick = () => {
     $('fg').value = '#111827'; $('bg').value = '#ffffff';
     $('size').value = 512; $('sizeVal').textContent = '512 px';
     $('margin').value = 4; $('marginVal').textContent = '4';
     $('caption').value = ''; $('capSize').value = 20; $('capVal').textContent = '20';
-    state.logo = null; $('logoFile').value = ''; $('logoName').textContent = '上传图片';
     state.style = 'square'; [...$('style').children].forEach((x, i) => x.classList.toggle('on', i === 0));
     state.rot = 0; [...$('rotate').children].forEach((x, i) => x.classList.toggle('on', i === 0));
     render();

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>二维码生成与识别 · llilillli.cn</title>
-<meta name="description" content="在线二维码生成与识别：文本/网址/WiFi/名片/短信/电话/邮件/日程，支持圆角、logo、配色、渐变，可导出 PNG/SVG。">
+<meta name="description" content="在线二维码生成与识别：文本/网址/WiFi/名片/短信/电话/邮件/日程，支持圆角、配色、渐变，可导出 PNG/SVG。">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230f172a'/%3E%3Crect x='2' y='2' width='13' height='13' fill='%232563eb'/%3E%3Crect x='17' y='2' width='13' height='13' fill='%237c3aed'/%3E%3Crect x='2' y='17' width='13' height='13' fill='%2310b981'/%3E%3Cpath d='M17 30 L30 17 L30 30 Z' fill='%23f59e0b'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/style.css">
@@ -99,21 +99,9 @@
       </div>
 
       <div class="row2">
-        <div class="opt">
-          <span class="opt-lbl">嵌入 Logo</span>
-          <div class="logo-row">
-            <label class="upload">
-              <input id="logoFile" type="file" accept="image/*" hidden>
-              <span id="logoName">上传图片</span>
-            </label>
-            <button id="logoClear" class="ghost mini" type="button">移除</button>
-            <span class="opt-lbl inline">大小 <b id="logoVal">22%</b></span>
-            <input id="logoSize" type="range" min="10" max="35" step="1" value="22">
-          </div>
-        </div>
-        <div class="opt">
+        <div class="opt" style="grid-column:1/-1">
           <span class="opt-lbl">嵌入文字</span>
-          <div class="logo-row">
+          <div class="inline-row">
             <input id="caption" type="text" placeholder="可选，显示在二维码下方" style="flex:1;min-width:120px">
             <span class="opt-lbl inline">字号 <b id="capVal">20</b></span>
             <input id="capSize" type="range" min="12" max="48" step="1" value="20" style="width:100px">
