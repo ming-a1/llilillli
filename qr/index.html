@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>二维码生成 · llilillli.cn</title>
-<meta name="description" content="在线二维码生成：文本/网址任填，可调容错级别、尺寸、颜色，导出 PNG / SVG。">
+<title>二维码生成与识别 · llilillli.cn</title>
+<meta name="description" content="在线二维码生成与识别：文本/网址/WiFi/名片/短信/电话/邮件/日程，支持圆角、logo、配色、渐变，可导出 PNG/SVG。">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230f172a'/%3E%3Crect x='2' y='2' width='13' height='13' fill='%232563eb'/%3E%3Crect x='17' y='2' width='13' height='13' fill='%237c3aed'/%3E%3Crect x='2' y='17' width='13' height='13' fill='%2310b981'/%3E%3Cpath d='M17 30 L30 17 L30 30 Z' fill='%23f59e0b'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="css/style.css">
@@ -18,60 +18,145 @@
 </header>
 
 <main class="wrap">
-  <section class="card">
-    <label class="lbl" for="text">内容（文本 / 网址 / 任意字符串）</label>
-    <textarea id="text" spellcheck="false" placeholder="https://llilillli.cn">https://llilillli.cn</textarea>
-    <p class="msg" id="msg"></p>
-  </section>
+  <div class="tabs" id="tabs">
+    <button data-tab="gen" class="on" type="button">生成</button>
+    <button data-tab="decode" type="button">识别 / 解码</button>
+  </div>
 
-  <section class="card">
-    <div class="optrow">
-      <div class="opt">
-        <span class="opt-lbl">容错级别</span>
-        <div class="seg" id="ecl">
-          <button data-ecl="L" type="button">L · 7%</button>
-          <button data-ecl="M" class="on" type="button">M · 15%</button>
-          <button data-ecl="Q" type="button">Q · 25%</button>
-          <button data-ecl="H" type="button">H · 30%</button>
+  <!-- ================= 生成 ================= -->
+  <div data-panel="gen">
+    <section class="card">
+      <div class="tabs types" id="types">
+        <button data-type="text" class="on" type="button">文本</button>
+        <button data-type="url" type="button">网址</button>
+        <button data-type="wifi" type="button">WiFi</button>
+        <button data-type="tel" type="button">电话</button>
+        <button data-type="sms" type="button">短信</button>
+        <button data-type="mail" type="button">邮件</button>
+        <button data-type="vcard" type="button">名片</button>
+        <button data-type="event" type="button">日程</button>
+      </div>
+      <div id="fields" class="fields"></div>
+      <p class="msg" id="msg"></p>
+    </section>
+
+    <section class="card">
+      <div class="row2">
+        <div class="opt">
+          <span class="opt-lbl">样式</span>
+          <div class="seg" id="style">
+            <button data-style="square" class="on" type="button">直角</button>
+            <button data-style="round" type="button">圆角</button>
+            <button data-style="liquid" type="button">液态</button>
+          </div>
         </div>
-      </div>
-
-      <div class="opt">
-        <span class="opt-lbl">尺寸 <b id="sizeVal">512 px</b></span>
-        <input id="size" type="range" min="128" max="2048" step="32" value="512">
-      </div>
-
-      <div class="opt">
-        <span class="opt-lbl">颜色</span>
-        <div class="colors">
-          <span class="cl" title="前景色"><input id="fg" type="color" value="#111827"></span>
-          <span class="cl" title="背景色"><input id="bg" type="color" value="#ffffff"></span>
-          <div class="presets" id="presets">
-            <button data-fg="#111827" data-bg="#ffffff" type="button" title="黑白"></button>
-            <button data-fg="#2563eb" data-bg="#ffffff" type="button" title="蓝白"></button>
-            <button data-fg="#ffffff" data-bg="#111827" type="button" title="白黑"></button>
-            <button data-fg="#10b981" data-bg="#ffffff" type="button" title="绿白"></button>
-            <button data-fg="#7c3aed" data-bg="#ffffff" type="button" title="紫白"></button>
+        <div class="opt">
+          <span class="opt-lbl">容错</span>
+          <div class="seg" id="ecl">
+            <button data-ecl="L" type="button">L</button>
+            <button data-ecl="M" class="on" type="button">M</button>
+            <button data-ecl="Q" type="button">Q</button>
+            <button data-ecl="H" type="button">H</button>
           </div>
         </div>
       </div>
-    </div>
-  </section>
 
-  <section class="card preview-card">
-    <div class="preview" id="preview">
-      <canvas id="qr"></canvas>
-    </div>
-    <div class="actions-row">
-      <button id="btnPng" type="button">下载 PNG</button>
-      <button id="btnSvg" type="button" class="ghost">下载 SVG</button>
-      <button id="btnCopy" type="button" class="ghost">复制图片</button>
-      <button id="btnClear" type="button" class="ghost">清空</button>
-    </div>
-    <p class="stats" id="stats"></p>
-  </section>
+      <div class="row2">
+        <div class="opt">
+          <span class="opt-lbl">尺寸 <b id="sizeVal">512 px</b></span>
+          <input id="size" type="range" min="128" max="2048" step="32" value="512">
+        </div>
+        <div class="opt">
+          <span class="opt-lbl">边距 <b id="marginVal">4</b> 模块</span>
+          <input id="margin" type="range" min="0" max="8" step="1" value="4">
+        </div>
+      </div>
+
+      <div class="row2">
+        <div class="opt">
+          <span class="opt-lbl">颜色</span>
+          <div class="colors">
+            <span class="cl" title="前景色"><input id="fg" type="color" value="#111827"></span>
+            <span class="cl" title="背景色"><input id="bg" type="color" value="#ffffff"></span>
+            <div class="presets" id="presets">
+              <button data-fg="#111827" data-bg="#ffffff" type="button" title="黑白"></button>
+              <button data-fg="#2563eb" data-bg="#ffffff" type="button" title="蓝白"></button>
+              <button data-fg="#ffffff" data-bg="#111827" type="button" title="白黑"></button>
+              <button data-fg="#10b981" data-bg="#ffffff" type="button" title="绿白"></button>
+              <button data-fg="#7c3aed" data-bg="#ffffff" type="button" title="紫白"></button>
+            </div>
+          </div>
+        </div>
+        <div class="opt">
+          <span class="opt-lbl">旋转</span>
+          <div class="seg" id="rotate">
+            <button data-rot="0" class="on" type="button">0°</button>
+            <button data-rot="90" type="button">90°</button>
+            <button data-rot="180" type="button">180°</button>
+            <button data-rot="270" type="button">270°</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="row2">
+        <div class="opt">
+          <span class="opt-lbl">嵌入 Logo</span>
+          <div class="logo-row">
+            <label class="upload">
+              <input id="logoFile" type="file" accept="image/*" hidden>
+              <span id="logoName">上传图片</span>
+            </label>
+            <button id="logoClear" class="ghost mini" type="button">移除</button>
+            <span class="opt-lbl inline">大小 <b id="logoVal">22%</b></span>
+            <input id="logoSize" type="range" min="10" max="35" step="1" value="22">
+          </div>
+        </div>
+        <div class="opt">
+          <span class="opt-lbl">嵌入文字</span>
+          <div class="logo-row">
+            <input id="caption" type="text" placeholder="可选，显示在二维码下方" style="flex:1;min-width:120px">
+            <span class="opt-lbl inline">字号 <b id="capVal">20</b></span>
+            <input id="capSize" type="range" min="12" max="48" step="1" value="20" style="width:100px">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card preview-card">
+      <div class="preview" id="preview"><canvas id="qr"></canvas></div>
+      <div class="actions-row">
+        <button id="btnPng" type="button">下载 PNG</button>
+        <button id="btnSvg" class="ghost" type="button">下载 SVG</button>
+        <button id="btnCopy" class="ghost" type="button">复制图片</button>
+        <button id="btnReset" class="ghost" type="button">清除美化</button>
+      </div>
+      <p class="stats" id="stats"></p>
+    </section>
+  </div>
+
+  <!-- ================= 识别 ================= -->
+  <div data-panel="decode" hidden>
+    <section class="card">
+      <div id="drop" class="drop">
+        <p>拖拽或点击上传二维码图片</p>
+        <small>图片只在本地解析，不上传</small>
+        <input id="decodeFile" type="file" accept="image/*" hidden>
+      </div>
+      <p class="msg" id="decodeMsg"></p>
+    </section>
+    <section class="card" id="decodeResult" hidden>
+      <div class="outhead">
+        <h3>识别结果</h3>
+        <button id="btnCopyResult" class="ghost mini" type="button">复制</button>
+      </div>
+      <pre class="out" id="outResult"></pre>
+      <p class="stats" id="decodeStats"></p>
+    </section>
+  </div>
 </main>
+
 <script src="vendor/qrcode.js"></script>
+<script src="vendor/jsQR.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>
