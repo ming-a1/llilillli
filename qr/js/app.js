@@ -230,12 +230,35 @@
     c.fillStyle = bg; c.fillRect(0, 0, W, H);
     c.fillStyle = fg;
 
-    // 模块
+    // Logo 区：计算"挖空"范围（logo 尺寸 + 2 个模块留白）
+    let hole = null, logoBox = null;
+    if (state.logo) {
+      const pct = state.logoSize / 100;
+      const maxSide = qrDim * pct;
+      const ratio = Math.min(maxSide / state.logo.width, maxSide / state.logo.height);
+      const lw = state.logo.width * ratio, lh = state.logo.height * ratio;
+      const lx = (W - lw) / 2, ly = (qrDim - lh) / 2;
+      const pad = cell * 2;
+      hole = {
+        x: lx - pad, y: ly - pad,
+        w: lw + pad * 2, h: lh + pad * 2,
+        r: Math.min(lw, lh) * 0.18,
+      };
+      logoBox = { x: lx, y: ly, w: lw, h: lh };
+    }
+
+    // 模块（Logo 覆盖区域的模块直接不画，形成干净空洞）
+    const insideHole = (x, y) => hole
+      && x >= hole.x && x <= hole.x + hole.w
+      && y >= hole.y && y <= hole.y + hole.h;
+
     for (let r = 0; r < n; r++) {
       for (let col = 0; col < n; col++) {
         if (!qr.isDark(r, col)) continue;
         if (isFinderModule(r, col, n)) continue;
-        drawModule(c, (col + margin) * cell, (r + margin) * cell, cell, state.style);
+        const mx = (col + margin) * cell, my = (r + margin) * cell;
+        if (insideHole(mx, my)) continue;
+        drawModule(c, mx, my, cell, state.style);
       }
     }
     // 三个定位图案
@@ -244,27 +267,14 @@
     drawFinder(c, off + (n - 7) * cell, off, cell, state.style);
     drawFinder(c, off, off + (n - 7) * cell, cell, state.style);
 
-    // Logo
-    if (state.logo) {
-      const pct = state.logoSize / 100;
-      const maxSide = qrDim * pct;
-      const ratio = Math.min(maxSide / state.logo.width, maxSide / state.logo.height);
-      const lw = state.logo.width * ratio, lh = state.logo.height * ratio;
-      const lx = (W - lw) / 2, ly = (qrDim - lh) / 2;
-      // 底板：圆角矩形 + 足够留白，让 Logo 像"嵌进去"而不是浮在上面
-      const pad = Math.max(cell * 1.6, Math.min(lw, lh) * 0.14);
+    // Logo：先补齐圆角留白（覆盖边缘残留），再贴上图片
+    if (state.logo && hole && logoBox) {
       c.save();
       c.fillStyle = bg;
       c.beginPath();
-      roundRect(c, lx - pad, ly - pad, lw + pad * 2, lh + pad * 2, Math.min(lw, lh) * 0.16);
+      roundRect(c, hole.x, hole.y, hole.w, hole.h, hole.r);
       c.fill();
-      // 细边框，增强"嵌入"感
-      c.strokeStyle = fg;
-      c.globalAlpha = 0.18;
-      c.lineWidth = Math.max(1, cell * 0.12);
-      c.stroke();
-      c.globalAlpha = 1;
-      c.drawImage(state.logo, lx, ly, lw, lh);
+      c.drawImage(state.logo, logoBox.x, logoBox.y, logoBox.w, logoBox.h);
       c.restore();
     }
 
