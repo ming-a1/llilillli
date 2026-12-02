@@ -238,11 +238,12 @@
       const ratio = Math.min(maxSide / state.logo.width, maxSide / state.logo.height);
       const lw = state.logo.width * ratio, lh = state.logo.height * ratio;
       const lx = (W - lw) / 2, ly = (qrDim - lh) / 2;
-      const pad = cell * 0.9;          // 约 1 个模块的留白即可
+      // 留白跟随 Logo 尺寸：约为 Logo 的 5%，且不超过半个模块
+      const pad = Math.min(cell * 0.5, Math.min(lw, lh) * 0.05);
       hole = {
         x: lx - pad, y: ly - pad,
         w: lw + pad * 2, h: lh + pad * 2,
-        r: Math.min(lw, lh) * 0.12,
+        r: Math.min(lw, lh) * 0.10,
       };
       logoBox = { x: lx, y: ly, w: lw, h: lh };
     }
