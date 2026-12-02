@@ -70,6 +70,8 @@
   }
 
   let popEl = null;
+  // 月末对齐：选到 2 月时不保留 31 号
+  const clampDay = (y, m, d) => Math.min(d, new Date(y, m + 1, 0).getDate());
 
   function openDateTimePicker(input) {
     closePicker();
@@ -200,17 +202,31 @@
       if (day) { sel.setFullYear(viewY, viewM, Number(day.dataset.day)); refresh(); return; }
 
       const mon = e.target.closest('[data-month]');
-      if (mon) { viewM = Number(mon.dataset.month); mode = 'days'; refresh(); return; }
+      if (mon) {
+        viewM = Number(mon.dataset.month);
+        sel.setFullYear(viewY, viewM, clampDay(viewY, viewM, sel.getDate()));
+        mode = 'days';
+        refresh();
+        return;
+      }
 
       const yr = e.target.closest('[data-year]');
-      if (yr) { viewY = Number(yr.dataset.year); mode = 'months'; refresh(); return; }
+      if (yr) {
+        viewY = Number(yr.dataset.year);
+        sel.setFullYear(viewY, sel.getMonth(), clampDay(viewY, sel.getMonth(), sel.getDate()));
+        mode = 'months';
+        refresh();
+        return;
+      }
 
       const hour = e.target.closest('[data-hour]');
       if (hour) { sel.setHours(Number(hour.dataset.hour)); renderTimes(); return; }
       const min = e.target.closest('[data-min]');
       if (min) { sel.setMinutes(Number(min.dataset.min)); renderTimes(); return; }
       if (e.target.closest('[data-ok]')) {
-        input.value = fmtDT(sel);
+        const day = clampDay(viewY, viewM, sel.getDate());
+        const out = new Date(viewY, viewM, day, sel.getHours(), sel.getMinutes());
+        input.value = fmtDT(out);
         closePicker();
         render();
         return;
