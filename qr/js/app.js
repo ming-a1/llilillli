@@ -251,11 +251,21 @@
       const ratio = Math.min(maxSide / state.logo.width, maxSide / state.logo.height);
       const lw = state.logo.width * ratio, lh = state.logo.height * ratio;
       const lx = (W - lw) / 2, ly = (qrDim - lh) / 2;
-      // 白底垫层
-      const pad = Math.max(4, cell * 0.8);
+      // 底板：圆角矩形 + 足够留白，让 Logo 像"嵌进去"而不是浮在上面
+      const pad = Math.max(cell * 1.6, Math.min(lw, lh) * 0.14);
+      c.save();
       c.fillStyle = bg;
-      c.fillRect(lx - pad, ly - pad, lw + pad * 2, lh + pad * 2);
+      c.beginPath();
+      roundRect(c, lx - pad, ly - pad, lw + pad * 2, lh + pad * 2, Math.min(lw, lh) * 0.16);
+      c.fill();
+      // 细边框，增强"嵌入"感
+      c.strokeStyle = fg;
+      c.globalAlpha = 0.18;
+      c.lineWidth = Math.max(1, cell * 0.12);
+      c.stroke();
+      c.globalAlpha = 1;
       c.drawImage(state.logo, lx, ly, lw, lh);
+      c.restore();
     }
 
     // 嵌入文字

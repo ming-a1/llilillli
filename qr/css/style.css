@@ -194,6 +194,9 @@ button.primary:hover { filter: brightness(1.06); color: #fff; }
 .seg { display: flex; border: 0; gap: 8px; flex-wrap: wrap; }
 .seg button { border: 1px solid var(--border-2); padding: 8px 14px; font-size: 12.5px; background: var(--card); }
 .seg button.on { border-color: var(--blue); color: var(--blue); background: rgba(37,99,235,.08); }
+/* 覆盖继承来的 last-child 去边框规则 */
+.seg button:last-child { border-right: 1px solid var(--border-2); }
+.seg button.on:last-child { border-right-color: var(--blue); }
 
 input[type=range] { width: 100%; accent-color: var(--blue); }
 .colors { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
