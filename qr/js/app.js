@@ -250,6 +250,9 @@
     pop.style.top = Math.max(8, top) + 'px';
 
     setTimeout(() => document.addEventListener('click', outside), 0);
+    const onKey = ev => { if (ev.key === 'Escape') { ev.preventDefault(); closePicker(); } };
+    document.addEventListener('keydown', onKey, true);
+    pop._onKey = onKey;
 
     function outside(ev) {
       const t = ev.target;
@@ -265,6 +268,7 @@
   function closePicker() {
     if (!popEl) return;
     document.removeEventListener('click', popEl._outside);
+    if (popEl._onKey) document.removeEventListener('keydown', popEl._onKey, true);
     popEl.remove();
     popEl = null;
   }
@@ -364,10 +368,10 @@
         if (!title) return '';
         const dt = s => {
           if (!s) return '';
-          const m = s.match(/(\d{4})-(\d{1,2})-(\d{1,2})(?:\s+|T)(\d{1,2}):(\d{2])?/);
+          const m = s.match(/(\d{4})-(\d{1,2})-(\d{1,2})(?:\s+|T)(\d{1,2}):(\d{2})?/);
           if (!m) return '';
           const p = n => String(n).padStart(2, '0');
-          return `${m[1]}${p(+m[2])}${p(+m[3])}T${p(+m[4])}${m[5] || '00'}00`;
+          return `${m[1]}${p(+m[2])}${p(+m[3])}T${p(+m[4])}${p(+m[5] || 0)}00`;
         };
         const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'BEGIN:VEVENT', 'SUMMARY:' + title];
         if (val('loc')) lines.push('LOCATION:' + val('loc'));
@@ -604,10 +608,11 @@
     canvas.toBlob(b => b && download(b, 'qrcode.png'), 'image/png');
   };
   $('btnSvg').onclick = () => {
-    const stage = state._stage;
-    if (!stage) return;
-    const dataUrl = stage.toDataURL('image/png');
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${stage.width}" height="${stage.height}" viewBox="0 0 ${stage.width} ${stage.height}"><image href="${dataUrl}" x="0" y="0" width="${stage.width}" height="${stage.height}"/></svg>`;
+    if (!canvas.width || canvas.width < 2) return;
+    // 直接包一层当前画布（含旋转、Logo、文字），保证与预览一致
+    const dataUrl = canvas.toDataURL('image/png');
+    const w = canvas.width, h = canvas.height;
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><image href="${dataUrl}" x="0" y="0" width="${w}" height="${h}"/></svg>`;
     download(new Blob([svg], { type: 'image/svg+xml' }), 'qrcode.svg');
   };
   $('btnCopy').onclick = async () => {
