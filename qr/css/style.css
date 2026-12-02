@@ -385,9 +385,10 @@ input[type=range]::-moz-range-thumb {
 .dt-days span.out { color: var(--muted); opacity: .45; cursor: default; }
 .dt-days button:hover { border-color: var(--border-2); }
 .dt-days button.on { background: var(--blue); border-color: var(--blue); color: #fff; }
-.dt-tlabel { margin: 10px 0 4px; font-size: 11px; color: var(--muted); letter-spacing: .5px; }
+.dt-tlabel { margin: 10px 0 5px; font-size: 11px; color: var(--muted); letter-spacing: 1px; }
+.dt-mins + .dt-tlabel, .dt-hours + .dt-tlabel { margin-top: 10px; }
 .dt-hours { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; }
-.dt-mins { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; margin-top: 4px; }
+.dt-mins { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; }
 .dt-hours button, .dt-mins button {
   padding: 5px 0; font-size: 12px; background: transparent; color: var(--sub);
   border: 1px solid var(--border-2);

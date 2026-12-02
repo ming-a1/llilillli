@@ -88,8 +88,9 @@
       </div>
       <div class="dt-week">${['日', '一', '二', '三', '四', '五', '六'].map(w => `<span>${w}</span>`).join('')}</div>
       <div class="dt-days"></div>
-      <div class="dt-tlabel">时间</div>
+      <div class="dt-tlabel">小时</div>
       <div class="dt-hours"></div>
+      <div class="dt-tlabel">分钟</div>
       <div class="dt-mins"></div>
       <div class="dt-foot">
         <button type="button" class="ghost" data-cancel>取消</button>
