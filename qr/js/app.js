@@ -170,7 +170,9 @@
     setTimeout(() => document.addEventListener('click', outside), 0);
 
     function outside(ev) {
-      if (!pop.contains(ev.target) && ev.target !== input) closePicker();
+      if (pop.contains(ev.target)) return;
+      if (ev.target === input || ev.target.closest('.dt-btn')) return;   // 触发器不关闭
+      closePicker();
     }
     pop._outside = outside;
   }
