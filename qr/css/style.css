@@ -356,3 +356,41 @@ input[type=range]::-moz-range-thumb {
 @media (max-width: 640px) {
   .fields .mini-seg button { flex: 1 1 auto; }
 }
+
+/* ---------- 自定义日期时间选择器 ---------- */
+.dt-field { display: flex; gap: 8px; }
+.dt-field input { flex: 1; cursor: pointer; }
+.dt-btn { flex: none; padding: 9px 14px; font-size: 13px; }
+.dt-pop {
+  position: absolute; z-index: 80; width: 320px; max-width: calc(100vw - 16px);
+  background: var(--card); border: 1px solid var(--border-2);
+  box-shadow: 0 16px 40px rgba(15, 23, 42, .18); padding: 12px;
+}
+.dt-head { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+.dt-head .dt-title { flex: 1; text-align: center; font-size: 13px; font-weight: 600; }
+.dt-head button { padding: 4px 10px; font-size: 13px; }
+.dt-head .dt-today { margin-left: 4px; font-size: 12px; }
+.dt-week { display: grid; grid-template-columns: repeat(7, 1fr); font-size: 11px; color: var(--muted); text-align: center; margin-bottom: 4px; }
+.dt-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+.dt-days button, .dt-days span {
+  padding: 6px 0; font-size: 12.5px; text-align: center; border: 1px solid transparent;
+  background: transparent; color: var(--text); cursor: pointer;
+}
+.dt-days span.out { color: var(--muted); opacity: .45; cursor: default; }
+.dt-days button:hover { border-color: var(--border-2); }
+.dt-days button.on { background: var(--blue); border-color: var(--blue); color: #fff; }
+.dt-tlabel { margin: 10px 0 4px; font-size: 11px; color: var(--muted); letter-spacing: .5px; }
+.dt-hours { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; }
+.dt-mins { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; margin-top: 4px; }
+.dt-hours button, .dt-mins button {
+  padding: 5px 0; font-size: 12px; background: transparent; color: var(--sub);
+  border: 1px solid var(--border-2);
+}
+.dt-hours button.on, .dt-mins button.on { background: rgba(37,99,235,.1); border-color: var(--blue); color: var(--blue); }
+.dt-foot { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }
+.dt-foot button { padding: 7px 16px; font-size: 13px; }
+.dt-foot .primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+.dt-foot .primary:hover { filter: brightness(1.06); color: #fff; }
+@media (max-width: 480px) {
+  .dt-pop { width: calc(100vw - 16px); }
+}

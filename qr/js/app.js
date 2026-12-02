@@ -52,11 +52,135 @@
       label: '日程', fields: [
         { k: 'title', ph: '日程标题' },
         { k: 'loc', ph: '地点（可选）' },
-        { k: 'start', ph: '开始时间，如 2026-12-02 10:00' },
-        { k: 'end', ph: '结束时间，如 2026-12-02 11:00' },
+        { k: 'start', ph: '开始时间', picker: true },
+        { k: 'end', ph: '结束时间', picker: true },
       ]
     },
   };
+
+  // ---------------- 自定义日期时间选择器 ----------------
+  const pad2 = n => String(n).padStart(2, '0');
+  const fmtDT = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+
+  function parseDT(s) {
+    const m = String(s || '').match(/(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2})/);
+    if (!m) return null;
+    const d = new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]);
+    return isNaN(d.getTime()) ? null : d;
+  }
+
+  let popEl = null;
+
+  function openDateTimePicker(input) {
+    closePicker();
+    const now = new Date();
+    const sel = parseDT(input.value) || new Date(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours(), 0);
+    let viewY = sel.getFullYear(), viewM = sel.getMonth();
+
+    const pop = document.createElement('div');
+    pop.className = 'dt-pop';
+    pop.innerHTML = `
+      <div class="dt-head">
+        <button type="button" data-nav="-1">‹</button>
+        <span class="dt-title"></span>
+        <button type="button" data-nav="1">›</button>
+        <button type="button" class="dt-today" data-today>今天</button>
+      </div>
+      <div class="dt-week">${['日', '一', '二', '三', '四', '五', '六'].map(w => `<span>${w}</span>`).join('')}</div>
+      <div class="dt-days"></div>
+      <div class="dt-tlabel">时间</div>
+      <div class="dt-hours"></div>
+      <div class="dt-mins"></div>
+      <div class="dt-foot">
+        <button type="button" class="ghost" data-cancel>取消</button>
+        <button type="button" class="primary" data-ok>确定</button>
+      </div>`;
+
+    function renderDays() {
+      pop.querySelector('.dt-title').textContent = `${viewY} 年 ${viewM + 1} 月`;
+      const first = new Date(viewY, viewM, 1);
+      const startWeek = first.getDay();
+      const daysInMonth = new Date(viewY, viewM + 1, 0).getDate();
+      const prevDays = new Date(viewY, viewM, 0).getDate();
+      let html = '';
+      for (let i = 0; i < startWeek; i++) html += `<span class="out">${prevDays - startWeek + 1 + i}</span>`;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const on = d === sel.getDate() && viewM === sel.getMonth() && viewY === sel.getFullYear();
+        html += `<button type="button" data-day="${d}" class="${on ? 'on' : ''}">${d}</button>`;
+      }
+      const total = startWeek + daysInMonth;
+      const tail = (7 - total % 7) % 7;
+      for (let i = 1; i <= tail; i++) html += `<span class="out">${i}</span>`;
+      pop.querySelector('.dt-days').innerHTML = html;
+    }
+
+    function renderTimes() {
+      pop.querySelector('.dt-hours').innerHTML = Array.from({ length: 24 }, (_, h) =>
+        `<button type="button" data-hour="${h}" class="${h === sel.getHours() ? 'on' : ''}">${pad2(h)}</button>`).join('');
+      pop.querySelector('.dt-mins').innerHTML = Array.from({ length: 12 }, (_, i) => i * 5)
+        .map(m => `<button type="button" data-min="${m}" class="${m === sel.getMinutes() ? 'on' : ''}">${pad2(m)}</button>`).join('');
+    }
+
+    pop.addEventListener('click', e => {
+      const nav = e.target.closest('[data-nav]');
+      if (nav) {
+        viewM += Number(nav.dataset.nav);
+        if (viewM < 0) { viewM = 11; viewY--; }
+        if (viewM > 11) { viewM = 0; viewY++; }
+        renderDays();
+        return;
+      }
+      if (e.target.closest('[data-today]')) {
+        const t = new Date();
+        sel.setFullYear(t.getFullYear(), t.getMonth(), t.getDate());
+        viewY = t.getFullYear(); viewM = t.getMonth();
+        renderDays();
+        return;
+      }
+      const day = e.target.closest('[data-day]');
+      if (day) { sel.setFullYear(viewY, viewM, Number(day.dataset.day)); renderDays(); return; }
+      const hour = e.target.closest('[data-hour]');
+      if (hour) { sel.setHours(Number(hour.dataset.hour)); renderTimes(); return; }
+      const min = e.target.closest('[data-min]');
+      if (min) { sel.setMinutes(Number(min.dataset.min)); renderTimes(); return; }
+      if (e.target.closest('[data-ok]')) {
+        input.value = fmtDT(sel);
+        closePicker();
+        render();
+        return;
+      }
+      if (e.target.closest('[data-cancel]')) closePicker();
+    });
+
+    document.body.appendChild(pop);
+    popEl = pop;
+    renderDays();
+    renderTimes();
+
+    // 定位到输入框下方（空间不足则上方）
+    const r = input.getBoundingClientRect();
+    const pw = pop.offsetWidth, ph = pop.offsetHeight;
+    let left = r.left + window.scrollX;
+    let top = r.bottom + window.scrollY + 6;
+    if (r.bottom + ph + 12 > window.innerHeight) top = r.top + window.scrollY - ph - 6;
+    left = Math.max(8, Math.min(left, window.scrollX + window.innerWidth - pw - 8));
+    pop.style.left = left + 'px';
+    pop.style.top = Math.max(8, top) + 'px';
+
+    setTimeout(() => document.addEventListener('click', outside), 0);
+
+    function outside(ev) {
+      if (!pop.contains(ev.target) && ev.target !== input) closePicker();
+    }
+    pop._outside = outside;
+  }
+
+  function closePicker() {
+    if (!popEl) return;
+    document.removeEventListener('click', popEl._outside);
+    popEl.remove();
+    popEl = null;
+  }
 
   function buildFields() {
     const cfg = TYPES[state.type];
@@ -67,7 +191,12 @@
         ).join('')}</div>`;
       }
       if (f.area) return `<textarea data-k="${f.k}" placeholder="${f.ph}" spellcheck="false"></textarea>`;
-      if (f.datetime) return `<input type="datetime-local" data-k="${f.k}">`;
+      if (f.picker) {
+        return `<div class="dt-field">
+          <input type="text" data-k="${f.k}" placeholder="${f.ph}" readonly inputmode="none">
+          <button type="button" class="dt-btn" data-pick="${f.k}" aria-label="选择时间">选择</button>
+        </div>`;
+      }
       const t = f.type || 'text';
       return `<input type="${t}" data-k="${f.k}" placeholder="${f.ph}" spellcheck="false">`;
     }).join('');
@@ -75,6 +204,12 @@
       el.addEventListener('input', render);
       el.addEventListener('change', render);
     });
+    $('fields').querySelectorAll('.dt-field').forEach(wrap => {
+      const input = wrap.querySelector('input');
+      wrap.querySelector('.dt-btn').addEventListener('click', () => openDateTimePicker(input));
+      input.addEventListener('click', () => openDateTimePicker(input));
+    });
+
     $('fields').querySelectorAll('[data-seg]').forEach(seg => {
       seg.addEventListener('click', e => {
         const b = e.target.closest('button[data-v]');
