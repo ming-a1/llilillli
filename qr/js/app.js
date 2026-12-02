@@ -166,6 +166,9 @@
     }
 
     pop.addEventListener('click', e => {
+      // 阻止冒泡：内部点击（含重建 DOM 的标题按钮）不应触发"点击外部关闭"
+      e.stopPropagation();
+
       // 展开年 / 月选择
       const open = e.target.closest('[data-open]');
       if (open) { mode = open.dataset.open; refresh(); return; }
@@ -233,8 +236,11 @@
     setTimeout(() => document.addEventListener('click', outside), 0);
 
     function outside(ev) {
-      if (pop.contains(ev.target)) return;
-      if (ev.target === input || ev.target.closest('.dt-btn')) return;
+      const t = ev.target;
+      if (pop.contains(t)) return;
+      if (t && t.closest && t.closest('.dt-pop')) return;
+      if (t === input || (t.closest && t.closest('.dt-btn'))) return;
+      if (t && t.isConnected === false) return;   // 已从 DOM 移除的内部元素
       closePicker();
     }
     pop._outside = outside;
