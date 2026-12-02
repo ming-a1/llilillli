@@ -76,6 +76,7 @@
     const now = new Date();
     const sel = parseDT(input.value) || new Date(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours(), 0);
     let viewY = sel.getFullYear(), viewM = sel.getMonth();
+    let mode = 'days';                 // days | months | years
 
     const pop = document.createElement('div');
     pop.className = 'dt-pop';
@@ -97,8 +98,13 @@
         <button type="button" class="primary" data-ok>确定</button>
       </div>`;
 
+    const daysEl = pop.querySelector('.dt-days');
+    const weekEl = pop.querySelector('.dt-week');
+    const titleEl = pop.querySelector('.dt-title');
+
     function renderDays() {
-      pop.querySelector('.dt-title').textContent = `${viewY} 年 ${viewM + 1} 月`;
+      weekEl.hidden = false;
+      daysEl.className = 'dt-days';
       const first = new Date(viewY, viewM, 1);
       const startWeek = first.getDay();
       const daysInMonth = new Date(viewY, viewM + 1, 0).getDate();
@@ -112,7 +118,44 @@
       const total = startWeek + daysInMonth;
       const tail = (7 - total % 7) % 7;
       for (let i = 1; i <= tail; i++) html += `<span class="out">${i}</span>`;
-      pop.querySelector('.dt-days').innerHTML = html;
+      daysEl.innerHTML = html;
+    }
+
+    function renderMonths() {
+      weekEl.hidden = true;
+      daysEl.className = 'dt-days months';
+      daysEl.innerHTML = Array.from({ length: 12 }, (_, m) => {
+        const on = m === viewM && viewY === sel.getFullYear();
+        return `<button type="button" data-month="${m}" class="${on ? 'on' : ''}">${m + 1} 月</button>`;
+      }).join('');
+    }
+
+    function renderYears() {
+      weekEl.hidden = true;
+      daysEl.className = 'dt-days years';
+      const startY = Math.floor(viewY / 12) * 12;
+      daysEl.innerHTML = Array.from({ length: 12 }, (_, i) => {
+        const y = startY + i;
+        return `<button type="button" data-year="${y}" class="${y === viewY ? 'on' : ''}">${y}</button>`;
+      }).join('');
+    }
+
+    function renderTitle() {
+      if (mode === 'days') {
+        titleEl.innerHTML = `<button type="button" data-open="years" title="选择年份">${viewY} 年</button><button type="button" data-open="months" title="选择月份">${viewM + 1} 月</button>`;
+      } else if (mode === 'months') {
+        titleEl.innerHTML = `<button type="button" data-open="years" title="选择年份">${viewY} 年</button>`;
+      } else {
+        const startY = Math.floor(viewY / 12) * 12;
+        titleEl.innerHTML = `<span class="dt-range">${startY} – ${startY + 11} 年</span>`;
+      }
+    }
+
+    function refresh() {
+      renderTitle();
+      if (mode === 'days') renderDays();
+      else if (mode === 'months') renderMonths();
+      else renderYears();
     }
 
     function renderTimes() {
@@ -123,23 +166,42 @@
     }
 
     pop.addEventListener('click', e => {
+      // 展开年 / 月选择
+      const open = e.target.closest('[data-open]');
+      if (open) { mode = open.dataset.open; refresh(); return; }
+
       const nav = e.target.closest('[data-nav]');
       if (nav) {
-        viewM += Number(nav.dataset.nav);
-        if (viewM < 0) { viewM = 11; viewY--; }
-        if (viewM > 11) { viewM = 0; viewY++; }
-        renderDays();
+        const dir = Number(nav.dataset.nav);
+        if (mode === 'days') {
+          viewM += dir;
+          if (viewM < 0) { viewM = 11; viewY--; }
+          if (viewM > 11) { viewM = 0; viewY++; }
+        } else if (mode === 'months') {
+          viewY += dir;
+        } else {
+          viewY += dir * 12;
+        }
+        refresh();
         return;
       }
       if (e.target.closest('[data-today]')) {
         const t = new Date();
         sel.setFullYear(t.getFullYear(), t.getMonth(), t.getDate());
         viewY = t.getFullYear(); viewM = t.getMonth();
-        renderDays();
+        mode = 'days';
+        refresh();
         return;
       }
       const day = e.target.closest('[data-day]');
-      if (day) { sel.setFullYear(viewY, viewM, Number(day.dataset.day)); renderDays(); return; }
+      if (day) { sel.setFullYear(viewY, viewM, Number(day.dataset.day)); refresh(); return; }
+
+      const mon = e.target.closest('[data-month]');
+      if (mon) { viewM = Number(mon.dataset.month); mode = 'days'; refresh(); return; }
+
+      const yr = e.target.closest('[data-year]');
+      if (yr) { viewY = Number(yr.dataset.year); mode = 'months'; refresh(); return; }
+
       const hour = e.target.closest('[data-hour]');
       if (hour) { sel.setHours(Number(hour.dataset.hour)); renderTimes(); return; }
       const min = e.target.closest('[data-min]');
@@ -155,7 +217,7 @@
 
     document.body.appendChild(pop);
     popEl = pop;
-    renderDays();
+    refresh();
     renderTimes();
 
     // 定位到输入框下方（空间不足则上方）
@@ -172,7 +234,7 @@
 
     function outside(ev) {
       if (pop.contains(ev.target)) return;
-      if (ev.target === input || ev.target.closest('.dt-btn')) return;   // 触发器不关闭
+      if (ev.target === input || ev.target.closest('.dt-btn')) return;
       closePicker();
     }
     pop._outside = outside;

@@ -373,7 +373,12 @@ input[type=range]::-moz-range-thumb {
   box-shadow: 0 16px 40px rgba(15, 23, 42, .18); padding: 12px;
 }
 .dt-head { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
-.dt-head .dt-title { flex: 1; text-align: center; font-size: 13px; font-weight: 600; }
+.dt-head .dt-title { flex: 1; display: flex; justify-content: center; align-items: center; gap: 4px; font-size: 13px; }
+.dt-head .dt-title button {
+  padding: 4px 8px; font-size: 13px; font-weight: 600; border: 1px solid transparent; background: transparent;
+}
+.dt-head .dt-title button:hover { border-color: var(--border-2); color: var(--blue); }
+.dt-head .dt-title .dt-range { font-weight: 600; }
 .dt-head button { padding: 4px 10px; font-size: 13px; }
 .dt-head .dt-today { margin-left: 4px; font-size: 12px; }
 .dt-week { display: grid; grid-template-columns: repeat(7, 1fr); font-size: 11px; color: var(--muted); text-align: center; margin-bottom: 4px; }
@@ -400,4 +405,15 @@ input[type=range]::-moz-range-thumb {
 .dt-foot .primary:hover { filter: brightness(1.06); color: #fff; }
 @media (max-width: 480px) {
   .dt-pop { width: calc(100vw - 16px); }
+}
+
+/* 月份 / 年份网格 */
+.dt-days.months, .dt-days.years { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.dt-days.months button, .dt-days.years button {
+  padding: 12px 0; font-size: 13px; border: 1px solid var(--border-2);
+  background: transparent; color: var(--text);
+}
+.dt-days.months button:hover, .dt-days.years button:hover { border-color: var(--blue); color: var(--blue); }
+.dt-days.months button.on, .dt-days.years button.on {
+  background: var(--blue); border-color: var(--blue); color: #fff;
 }
