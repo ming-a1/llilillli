@@ -152,6 +152,12 @@ button.primary:hover { filter: brightness(1.06); color: #fff; }
 .msg.info { color: var(--muted); }
 
 /* ---------- 二维码工具 ---------- */
+/* hidden 属性优先级高于自定义 display 规则 */
+[data-panel][hidden] { display: none !important; }
+
+/* 识别页：单栏布局 */
+[data-panel="decode"] { max-width: 860px; margin: 0 auto; }
+
 /* 生成页：左右分栏（左设置 / 右预览粘性跟随） */
 .wrap { max-width: 1240px; }
 [data-panel="gen"] {
