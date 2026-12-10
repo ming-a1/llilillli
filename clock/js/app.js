@@ -157,10 +157,142 @@
   });
 
   document.addEventListener('keydown', e => {
+    if (calMask) return;   // 日历打开时屏蔽全局快捷键
     if (e.key === 'f' || e.key === 'F') toggleFullscreen();
     else if (e.key === 's' || e.key === 'S') btnSec.onclick();
     else if (e.key === 'h' || e.key === 'H') btnHour.onclick();
     else if (e.key === 't' || e.key === 'T') btnTheme.onclick();
+  });
+
+
+  // ---------- 日历弹窗 ----------
+  const p2 = n => String(n).padStart(2, '0');
+  const sameDay = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+  const lunarDayShort = d => {
+    const l = solar2lunar(d.getFullYear(), d.getMonth() + 1, d.getDate());
+    return l.lDay === 1 ? `${M_NAMES[l.lMonth - 1]}月${l.isLeap ? '' : ''}` : D_NAMES[l.lDay - 1];
+  };
+  const fullDateText = d => {
+    const l = solar2lunar(d.getFullYear(), d.getMonth() + 1, d.getDate());
+    const lunar = `${l.isLeap ? '闰' : ''}${M_NAMES[l.lMonth - 1]}月${D_NAMES[l.lDay - 1]}`;
+    return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 · 星期${WEEK[d.getDay()]} · 农历${lunar}`;
+  };
+
+  let calMask = null, calPop = null;
+  let calView = null, calSel = null;
+
+  function openCalendar() {
+    if (calMask) { closeCalendar(); return; }
+    const now = new Date();
+    calView = { y: now.getFullYear(), m: now.getMonth() };
+    calSel = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+    calMask = document.createElement('div');
+    calMask.className = 'cal-mask';
+    calPop = document.createElement('div');
+    calPop.className = 'cal-pop';
+    calPop.innerHTML = `
+      <div class="cal-head">
+        <button type="button" data-nav="-12" title="上一年">«</button>
+        <button type="button" data-nav="-1" title="上一月">‹</button>
+        <span class="cal-title"></span>
+        <button type="button" data-nav="1" title="下一月">›</button>
+        <button type="button" data-nav="12" title="下一年">»</button>
+        <button type="button" class="cal-today-btn" data-today>今天</button>
+      </div>
+      <div class="cal-week">${['日', '一', '二', '三', '四', '五', '六'].map(w => `<span>${w}</span>`).join('')}</div>
+      <div class="cal-days"></div>
+      <div class="cal-foot"></div>`;
+    calMask.appendChild(calPop);
+    document.body.appendChild(calMask);
+
+    calMask.addEventListener('click', onCalClick);
+    document.addEventListener('keydown', onCalKey, true);
+    renderCalendar();
+  }
+
+  function closeCalendar() {
+    if (!calMask) return;
+    calMask.remove();
+    calMask = null; calPop = null;
+    document.removeEventListener('keydown', onCalKey, true);
+  }
+
+  function renderCalendar() {
+    const { y, m } = calView;
+    calPop.querySelector('.cal-title').textContent = `${y} 年 ${m + 1} 月`;
+
+    const first = new Date(y, m, 1);
+    const startWeek = first.getDay();
+    const daysInMonth = new Date(y, m + 1, 0).getDate();
+    const prevDays = new Date(y, m, 0).getDate();
+    const today = new Date();
+
+    let html = '';
+    const totalCells = 42;
+    for (let i = 0; i < totalCells; i++) {
+      const offset = i - startWeek;
+      let d, out = false;
+      if (offset < 0) { d = new Date(y, m - 1, prevDays + offset + 1); out = true; }
+      else if (offset >= daysInMonth) { d = new Date(y, m + 1, offset - daysInMonth + 1); out = true; }
+      else d = new Date(y, m, offset + 1);
+
+      const cls = ['cal-day'];
+      if (out) cls.push('out');
+      if (sameDay(d, today)) cls.push('today');
+      if (sameDay(d, calSel)) cls.push('sel');
+      html += `<button type="button" class="${cls.join(' ')}" data-date="${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}" data-out="${out ? 1 : 0}">
+        <span class="d">${d.getDate()}</span><span class="l">${lunarDayShort(d)}</span>
+      </button>`;
+    }
+    calPop.querySelector('.cal-days').innerHTML = html;
+    calPop.querySelector('.cal-foot').textContent = fullDateText(calSel);
+  }
+
+  function onCalClick(e) {
+    if (e.target === calMask) { closeCalendar(); return; }
+    const nav = e.target.closest('[data-nav]');
+    if (nav) {
+      calView.m += Number(nav.dataset.nav);
+      while (calView.m > 11) { calView.m -= 12; calView.y++; }
+      while (calView.m < 0) { calView.m += 12; calView.y--; }
+      renderCalendar();
+      return;
+    }
+    if (e.target.closest('[data-today]')) {
+      const t = new Date();
+      calView = { y: t.getFullYear(), m: t.getMonth() };
+      calSel = new Date(t.getFullYear(), t.getMonth(), t.getDate());
+      renderCalendar();
+      return;
+    }
+    const day = e.target.closest('[data-date]');
+    if (day) {
+      const [yy, mm, dd] = day.dataset.date.split('-').map(Number);
+      calSel = new Date(yy, mm - 1, dd);
+      if (day.dataset.out === '1') { calView = { y: yy, m: mm - 1 }; }
+      renderCalendar();
+    }
+  }
+
+  function onCalKey(e) {
+    if (e.key === 'Escape') { e.preventDefault(); closeCalendar(); }
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      e.preventDefault();
+      calView.m += e.key === 'ArrowLeft' ? -1 : 1;
+      if (calView.m > 11) { calView.m = 0; calView.y++; }
+      if (calView.m < 0) { calView.m = 11; calView.y--; }
+      renderCalendar();
+    }
+  }
+
+  // 点击日期打开日历
+  dateEl.tabIndex = 0;
+  dateEl.setAttribute('role', 'button');
+  dateEl.title = '点击查看完整日历';
+  dateEl.addEventListener('click', openCalendar);
+  dateEl.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCalendar(); }
   });
 
   // 鼠标/触摸活动时显示控制器
