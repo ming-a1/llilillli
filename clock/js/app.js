@@ -165,6 +165,109 @@
   });
 
 
+
+  // ---------- 24 节气（天文算法：太阳视黄经）----------
+  const RAD = Math.PI / 180;
+  const TERMS = ['小寒', '大寒', '立春', '雨水', '惊蛰', '春分', '清明', '谷雨', '立夏', '小满', '芒种', '夏至',
+    '小暑', '大暑', '立秋', '处暑', '白露', '秋分', '寒露', '霜降', '立冬', '小雪', '大雪', '冬至'];
+  const sTermInfo = [0, 21208, 42467, 63836, 85337, 107014, 128867, 150921, 173149, 195551, 218072, 240693,
+    263343, 285989, 308563, 331033, 353350, 375494, 397447, 419210, 440795, 462224, 483532, 504758];
+
+  function sunLon(jd) {
+    const T = (jd - 2451545.0) / 36525;
+    const L0 = 280.46646 + 36000.76983 * T + 0.0003032 * T * T;
+    const M = 357.52911 + 35999.05029 * T - 0.0001537 * T * T;
+    const C = (1.914602 - 0.004817 * T - 0.000014 * T * T) * Math.sin(M * RAD)
+      + (0.019993 - 0.000101 * T) * Math.sin(2 * M * RAD)
+      + 0.000289 * Math.sin(3 * M * RAD);
+    const omega = 125.04 - 1934.136 * T;
+    const lam = L0 + C - 0.00569 - 0.00478 * Math.sin(omega * RAD);
+    return ((lam % 360) + 360) % 360;
+  }
+
+  // 某年某节气对应的北京时间日期
+  function solarTermDate(y, n) {
+    const target = (285 + 15 * n) % 360;
+    const approx = new Date(Date.UTC(1900, 0, 6, 2, 5) + 31556925974.7 * (y - 1900) + sTermInfo[n] * 60000);
+    const mid = approx.getTime() / 86400000 + 2440587.5;
+    let lo = mid - 4, hi = mid + 4;
+    const diff = jd => {
+      let d = sunLon(jd) - target;
+      if (d > 180) d -= 360;
+      if (d < -180) d += 360;
+      return d;
+    };
+    for (let i = 0; i < 50; i++) {
+      const m = (lo + hi) / 2;
+      if (diff(lo) * diff(m) <= 0) hi = m; else lo = m;
+    }
+    const d = new Date(((lo + hi) / 2 - 2440587.5) * 86400000 + 8 * 3600000);
+    return { m: d.getUTCMonth() + 1, d: d.getUTCDate() };
+  }
+
+  // 缓存：年份 → { 'M-D': 节气名 }
+  const termCache = new Map();
+  function termMapOf(y) {
+    if (termCache.has(y)) return termCache.get(y);
+    const map = {};
+    for (let n = 0; n < 24; n++) {
+      const t = solarTermDate(y, n);
+      map[`${t.m}-${t.d}`] = TERMS[n];
+    }
+    termCache.set(y, map);
+    return map;
+  }
+
+  // ---------- 节日 ----------
+  // 公历固定节日
+  const SOLAR_FEST = {
+    '1-1': '元旦', '2-14': '情人节', '3-8': '妇女节', '3-12': '植树节', '4-1': '愚人节',
+    '5-1': '劳动节', '5-4': '青年节', '5-12': '护士节', '6-1': '儿童节', '7-1': '建党节',
+    '8-1': '建军节', '9-10': '教师节', '10-1': '国庆节', '10-31': '万圣夜',
+    '11-11': '双十一', '12-4': '宪法日', '12-24': '平安夜', '12-25': '圣诞节',
+  };
+  // 农历固定节日
+  const LUNAR_FEST = {
+    '1-1': '春节', '1-15': '元宵', '2-2': '龙抬头', '5-5': '端午', '7-7': '七夕',
+    '7-15': '中元', '8-15': '中秋', '9-9': '重阳', '12-8': '腊八', '12-23': '小年',
+  };
+  // 法定节假日（标记「休」）
+  const isStatutory = (m, d, l, termName) => {
+    if (m === 1 && d === 1) return true;                       // 元旦
+    if (m === 10 && d <= 3) return true;                       // 国庆
+    if (m === 5 && d === 1) return true;                       // 劳动节
+    if (termName === '清明') return true;
+    if (!l) return false;
+    if (l.lMonth === 1 && l.lDay >= 1 && l.lDay <= 3) return true;   // 春节
+    if (l.lMonth === 5 && l.lDay === 5) return true;                 // 端午
+    if (l.lMonth === 8 && l.lDay === 15) return true;                // 中秋
+    return false;
+  };
+
+  // 单日信息：标签 + 类型 + 是否休假
+  function dayInfo(date) {
+    const y = date.getFullYear(), m = date.getMonth() + 1, d = date.getDate();
+    const l = solar2lunar(y, m, d);
+    const terms = termMapOf(y);
+    const termName = terms[`${m}-${d}`] || '';
+    const lKey = `${l.lMonth}-${l.lDay}`;
+
+    // 除夕：次日为正月初一
+    const next = new Date(y, m - 1, d + 1);
+    const nl = solar2lunar(next.getFullYear(), next.getMonth() + 1, next.getDate());
+    const isChuxi = !l.isLeap && nl.lMonth === 1 && nl.lDay === 1;
+
+    let label = '', type = '';
+    if (isChuxi) { label = '除夕'; type = 'fest'; }
+    else if (!l.isLeap && LUNAR_FEST[lKey]) { label = LUNAR_FEST[lKey]; type = 'fest'; }
+    else if (SOLAR_FEST[`${m}-${d}`]) { label = SOLAR_FEST[`${m}-${d}`]; type = 'fest'; }
+    else if (termName) { label = termName; type = 'term'; }
+    else label = l.lDay === 1 ? `${M_NAMES[l.lMonth - 1]}月` : D_NAMES[l.lDay - 1];
+
+    const off = isStatutory(m, d, l, termName);
+    return { label, type, off, lunar: l };
+  }
+
   // ---------- 日历弹窗 ----------
   const p2 = n => String(n).padStart(2, '0');
   const sameDay = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
@@ -241,8 +344,14 @@
       if (out) cls.push('out');
       if (sameDay(d, today)) cls.push('today');
       if (sameDay(d, calSel)) cls.push('sel');
-      html += `<button type="button" class="${cls.join(' ')}" data-date="${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}" data-out="${out ? 1 : 0}">
-        <span class="d">${d.getDate()}</span><span class="l">${lunarDayShort(d)}</span>
+      if (d.getDay() === 0 || d.getDay() === 6) cls.push('weekend');
+      const info = dayInfo(d);
+      if (info.type === 'fest') cls.push('fest');
+      if (info.type === 'term') cls.push('term');
+      if (info.off) cls.push('off');
+      html += `<button type="button" class="${cls.join(' ')}" data-date="${d.getFullYear()}-${p2(d.getMonth() + 1)}-${p2(d.getDate())}" data-out="${out ? 1 : 0}" title="${info.label}">
+        ${info.off ? '<i class="off-badge">休</i>' : ''}
+        <span class="d">${d.getDate()}</span><span class="l">${info.label}</span>
       </button>`;
     }
     calPop.querySelector('.cal-days').innerHTML = html;

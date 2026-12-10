@@ -154,12 +154,24 @@ body.fullscreen .controls:hover { opacity: 1; }
 }
 .cal-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
 .cal-day {
+  position: relative;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   gap: 1px; padding: 6px 0; min-height: 46px;
   background: transparent; color: var(--text);
   border: 1px solid transparent; cursor: pointer;
   font: inherit; transition: border-color .12s, background .12s;
 }
+.cal-day.weekend .d { color: #dc2626; }
+.cal-day.fest .l { color: #dc2626; font-weight: 600; }
+.cal-day.term .l { color: #10b981; }
+.cal-day.off { background: rgba(220, 38, 38, .055); }
+.cal-day.off-badge, .cal-day .off-badge {
+  position: absolute; top: 3px; right: 3px;
+  font-size: 9px; font-style: normal; line-height: 1;
+  padding: 2px 3px; background: #dc2626; color: #fff;
+}
+.cal-day.sel.off { background: var(--blue); }
+.cal-day.sel .off-badge { background: #fff; color: var(--blue); }
 .cal-day .d { font-size: 15px; line-height: 1.15; font-variant-numeric: tabular-nums; }
 .cal-day .l { font-size: 10px; line-height: 1.1; color: var(--muted); }
 .cal-day:hover { border-color: var(--border-2); }
@@ -168,6 +180,7 @@ body.fullscreen .controls:hover { opacity: 1; }
 .cal-day.today .l { color: var(--blue); opacity: .75; }
 .cal-day.sel { background: var(--blue); border-color: var(--blue); }
 .cal-day.sel .d, .cal-day.sel .l { color: #fff; opacity: 1; }
+.cal-day.sel.weekend .d, .cal-day.sel.fest .l, .cal-day.sel.term .l { color: #fff; }
 
 .cal-foot {
   margin-top: 12px; padding-top: 10px;
