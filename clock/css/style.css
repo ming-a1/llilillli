@@ -130,16 +130,16 @@ body.fullscreen .controls:hover { opacity: 1; }
   animation: cal-fade .14s ease-out;
 }
 .cal-pop {
-  width: min(420px, 100%);
+  width: min(560px, 100%);
   background: var(--card); border: 1px solid var(--border-2);
   box-shadow: 0 24px 60px rgba(15, 23, 42, .3);
-  padding: 16px 16px 14px;
+  padding: 22px 22px 18px;
   animation: cal-pop-in .16s ease-out;
 }
-.cal-head { display: flex; align-items: center; gap: 6px; margin-bottom: 12px; }
-.cal-title { flex: 1; text-align: center; font-size: 15px; font-weight: 600; letter-spacing: .5px; }
+.cal-head { display: flex; align-items: center; gap: 6px; margin-bottom: 16px; }
+.cal-title { flex: 1; text-align: center; font-size: 17px; font-weight: 600; letter-spacing: .5px; }
 .cal-head button {
-  font: inherit; font-size: 13px; padding: 5px 9px; cursor: pointer;
+  font: inherit; font-size: 14px; padding: 6px 11px; cursor: pointer;
   background: var(--btn-bg); color: var(--btn-text);
   border: 1px solid var(--border-2);
   transition: border-color .15s, color .15s;
@@ -149,14 +149,14 @@ body.fullscreen .controls:hover { opacity: 1; }
 
 .cal-week {
   display: grid; grid-template-columns: repeat(7, 1fr);
-  font-size: 11px; color: var(--muted); text-align: center;
-  margin-bottom: 6px; letter-spacing: 1px;
+  font-size: 12px; color: var(--muted); text-align: center;
+  margin-bottom: 8px; letter-spacing: 1px;
 }
 .cal-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
 .cal-day {
   position: relative;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: 1px; padding: 6px 0; min-height: 46px;
+  gap: 2px; padding: 8px 0; min-height: 58px;
   background: transparent; color: var(--text);
   border: 1px solid transparent; cursor: pointer;
   font: inherit; transition: border-color .12s, background .12s;
@@ -167,13 +167,13 @@ body.fullscreen .controls:hover { opacity: 1; }
 .cal-day.off { background: rgba(220, 38, 38, .055); }
 .cal-day.off-badge, .cal-day .off-badge {
   position: absolute; top: 3px; right: 3px;
-  font-size: 9px; font-style: normal; line-height: 1;
-  padding: 2px 3px; background: #dc2626; color: #fff;
+  font-size: 10px; font-style: normal; line-height: 1;
+  padding: 2px 4px; background: #dc2626; color: #fff;
 }
 .cal-day.sel.off { background: var(--blue); }
 .cal-day.sel .off-badge { background: #fff; color: var(--blue); }
-.cal-day .d { font-size: 15px; line-height: 1.15; font-variant-numeric: tabular-nums; }
-.cal-day .l { font-size: 10px; line-height: 1.1; color: var(--muted); }
+.cal-day .d { font-size: 17px; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.cal-day .l { font-size: 11px; line-height: 1.15; color: var(--muted); }
 .cal-day:hover { border-color: var(--border-2); }
 .cal-day.out { opacity: .38; }
 .cal-day.today .d { color: var(--blue); font-weight: 700; }
@@ -183,9 +183,9 @@ body.fullscreen .controls:hover { opacity: 1; }
 .cal-day.sel.weekend .d, .cal-day.sel.fest .l, .cal-day.sel.term .l { color: #fff; }
 
 .cal-foot {
-  margin-top: 12px; padding-top: 10px;
+  margin-top: 16px; padding-top: 12px;
   border-top: 1px solid var(--border);
-  font-size: 12px; color: var(--sub); text-align: center; line-height: 1.6;
+  font-size: 13px; color: var(--sub); text-align: center; line-height: 1.6;
 }
 
 @keyframes cal-fade { from { opacity: 0; } to { opacity: 1; } }
