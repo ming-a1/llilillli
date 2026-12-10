@@ -120,7 +120,7 @@ body.fullscreen .controls:hover { opacity: 1; }
 
 /* ---------- 日历弹窗 ---------- */
 .date { cursor: pointer; transition: color .15s; }
-.date:hover { color: var(--blue); text-decoration: underline; text-underline-offset: 4px; }
+.date:hover { color: var(--blue); }
 .date:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; }
 
 .cal-mask {
