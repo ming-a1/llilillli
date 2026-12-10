@@ -139,11 +139,13 @@ body.fullscreen .controls:hover { opacity: 1; }
 .cal-head { display: flex; align-items: center; gap: 6px; margin-bottom: 16px; }
 .cal-title { flex: 1; text-align: center; font-size: 17px; font-weight: 600; letter-spacing: .5px; }
 .cal-head button {
-  font: inherit; font-size: 14px; padding: 6px 11px; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  font: inherit; font-size: 14px; line-height: 1; padding: 6px 10px; cursor: pointer;
   background: var(--btn-bg); color: var(--btn-text);
-  border: 1px solid var(--border-2);
+  border: 1px solid var(--border-2); min-width: 34px; min-height: 32px;
   transition: border-color .15s, color .15s;
 }
+.cal-head button svg { display: block; }
 .cal-head button:hover { border-color: var(--blue); color: var(--blue); }
 .cal-head .cal-today-btn { margin-left: 4px; font-size: 12px; }
 

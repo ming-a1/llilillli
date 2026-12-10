@@ -281,6 +281,16 @@
     return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 · 星期${WEEK[d.getDay()]} · 农历${lunar}`;
   };
 
+  // 绘制的箭头图标（替代 « ‹ › » 文本）
+  const iconArrow = (dir, double) => {
+    const w = double ? 16 : 14;
+    const p = dir === 'left'
+      ? (double ? 'M13 6l-6 6 6 6M19 6l-6 6 6 6' : 'M15 6l-6 6 6 6')
+      : (double ? 'M11 6l6 6-6 6M5 6l6 6-6 6' : 'M9 6l6 6-6 6');
+    return `<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor"
+      stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${p}"/></svg>`;
+  };
+
   let calMask = null, calPop = null;
   let calView = null, calSel = null;
 
@@ -296,11 +306,11 @@
     calPop.className = 'cal-pop';
     calPop.innerHTML = `
       <div class="cal-head">
-        <button type="button" data-nav="-12" title="上一年">«</button>
-        <button type="button" data-nav="-1" title="上一月">‹</button>
+        <button type="button" data-nav="-12" title="上一年" aria-label="上一年">${iconArrow('left', true)}</button>
+        <button type="button" data-nav="-1" title="上一月" aria-label="上一月">${iconArrow('left', false)}</button>
         <span class="cal-title"></span>
-        <button type="button" data-nav="1" title="下一月">›</button>
-        <button type="button" data-nav="12" title="下一年">»</button>
+        <button type="button" data-nav="1" title="下一月" aria-label="下一月">${iconArrow('right', false)}</button>
+        <button type="button" data-nav="12" title="下一年" aria-label="下一年">${iconArrow('right', true)}</button>
         <button type="button" class="cal-today-btn" data-today>今天</button>
       </div>
       <div class="cal-week">${['日', '一', '二', '三', '四', '五', '六'].map(w => `<span>${w}</span>`).join('')}</div>
