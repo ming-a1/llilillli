@@ -1,7 +1,8 @@
 // 部署主页：node scripts/deploy.mjs 再 wrangler pages deploy /tmp/home-deploy
 import { readFileSync, writeFileSync, rmSync, mkdirSync, readdirSync, statSync, cpSync } from 'node:fs';
 import { join } from 'node:path';
-const ROOT = new URL('..', import.meta.url).pathname;
+import { fileURLToPath } from 'node:url';
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const OUT = '/tmp/home-deploy';
 const d = new Date(Date.now() + 8 * 3600e3);
 const p = n => String(n).padStart(2, '0');

@@ -4,13 +4,14 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const TOKEN = process.env.GITHUB_TOKEN;
 const OWNER = process.env.GH_OWNER || 'ming-a1';
 const REPO = process.env.GH_REPO || 'image-scramble';
 if (!TOKEN) { console.error('缺少 GITHUB_TOKEN 环境变量'); process.exit(1); }
 const BASE = `https://api.github.com/repos/${OWNER}/${REPO}`;
-const ROOT = new URL('..', import.meta.url).pathname;
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
 async function api(method, path, payload) {
   const res = await fetch(BASE + path, {

@@ -1,7 +1,8 @@
 // 部署：node scripts/deploy.mjs 然后 wrangler pages deploy /tmp/qr-deploy
 import { readFileSync, writeFileSync, rmSync, mkdirSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-const ROOT = new URL('..', import.meta.url).pathname.trim();
+import { fileURLToPath } from 'node:url';
+const ROOT = fileURLToPath(new URL('..', import.meta.url)).trim();
 const OUT = '/tmp/qr-deploy';
 const d = new Date(Date.now() + 8 * 3600e3);
 const p = n => String(n).padStart(2, '0');
